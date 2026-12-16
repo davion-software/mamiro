@@ -411,7 +411,7 @@
   "accessBannerEnable": "Turn on",
   "primerTitle": "So Mamiro rings on time",
   "primerClosedApp": "Alarms ring at dose time, even when the app is closed.",
-  "primerActions": "Take, snooze, or skip right from the notification.",
+  "primerActions": "Manage single doses from the notification. Open Mamiro to review a group.",
   "primerLater": "You can change this anytime in Settings.",
   "primerAllow": "Allow alarms",
   "primerNotNow": "Not now",
@@ -647,5 +647,41 @@
   "accessBannerFullScreen": "Alarms won’t open in full screen",
   "restoreTitle": "Replace your medications and history?",
   "restoreBody": "The demo replaces your medications with examples and deletes your dose history. This cannot be undone.",
-  "restoreConfirm": "Replace"
+  "restoreConfirm": "Replace",
+  "welcomeTitle": "Your medicines,\non time",
+  "welcomeBody": "Plan your doses and get a reminder when the next one is due.",
+  "welcomePrivacy": "Your data stays on your phone",
+  "welcomeAdd": "Add my first medicine",
+  "welcomeExplore": "Explore Mamiro",
+  "stepsWelcome": "Welcome to Mamiro.",
+  "stepsCabinet": "Your cabinet",
+  "stepsStart": "Start with your first medicine",
+  "stepsAddAction": "Add medicine",
+  "stepsAdd": "Add a medicine",
+  "stepsTitle": "First steps",
+  "stepsProgress": "{count} of 3",
+  "stepsEnable": "Enable notifications",
+  "stepsTest": "Try the alarm",
+  "stepsHide": "Hide first steps",
+  "stepsAction": "Turn on reminders",
+  "stepsDescription": "Get reminders even when Mamiro is closed.",
+  "stepsReminder": "Remind you at {time}?",
+  "stepsReminders": "Remind you at each dose?",
+  "stepsPermission": "Allow notifications to get reminders even when the app is closed.",
+  "stepsAllow": "Allow notifications",
+  "stepsDone": "Completed",
+  "@stepsProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepsReminder": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

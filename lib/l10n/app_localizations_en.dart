@@ -684,7 +684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get primerActions =>
-      'Take, snooze, or skip right from the notification.';
+      'Manage single doses from the notification. Open Mamiro to review a group.';
 
   @override
   String get primerLater => 'You can change this anytime in Settings.';
@@ -960,4 +960,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreConfirm => 'Replace';
+
+  @override
+  String get welcomeTitle => 'Your medicines,\non time';
+
+  @override
+  String get welcomeBody =>
+      'Plan your doses and get a reminder when the next one is due.';
+
+  @override
+  String get welcomePrivacy => 'Your data stays on your phone';
+
+  @override
+  String get welcomeAdd => 'Add my first medicine';
+
+  @override
+  String get welcomeExplore => 'Explore Mamiro';
+
+  @override
+  String get stepsWelcome => 'Welcome to Mamiro.';
+
+  @override
+  String get stepsCabinet => 'Your cabinet';
+
+  @override
+  String get stepsStart => 'Start with your first medicine';
+
+  @override
+  String get stepsAddAction => 'Add medicine';
+
+  @override
+  String get stepsAdd => 'Add a medicine';
+
+  @override
+  String get stepsTitle => 'First steps';
+
+  @override
+  String stepsProgress(int count) {
+    return '$count of 3';
+  }
+
+  @override
+  String get stepsEnable => 'Enable notifications';
+
+  @override
+  String get stepsTest => 'Try the alarm';
+
+  @override
+  String get stepsHide => 'Hide first steps';
+
+  @override
+  String get stepsAction => 'Turn on reminders';
+
+  @override
+  String get stepsDescription => 'Get reminders even when Mamiro is closed.';
+
+  @override
+  String stepsReminder(String time) {
+    return 'Remind you at $time?';
+  }
+
+  @override
+  String get stepsReminders => 'Remind you at each dose?';
+
+  @override
+  String get stepsPermission =>
+      'Allow notifications to get reminders even when the app is closed.';
+
+  @override
+  String get stepsAllow => 'Allow notifications';
+
+  @override
+  String get stepsDone => 'Completed';
 }

@@ -61,6 +61,7 @@ Future<void> _pumpToday(
       child: const MamiroApp(),
     ),
   );
+  await tester.pump(const Duration(milliseconds: 800));
   for (var frame = 0; frame < 5; frame++) {
     await tester.pump(const Duration(milliseconds: 100));
   }

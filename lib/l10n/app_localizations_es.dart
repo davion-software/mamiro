@@ -695,7 +695,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get primerActions =>
-      'Puedes tomar, posponer u omitir desde la propia notificación.';
+      'Gestiona las tomas individuales desde la notificación. Para revisar un grupo, abre Mamiro.';
 
   @override
   String get primerLater => 'Puedes cambiarlo cuando quieras en Ajustes.';
@@ -984,4 +984,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreConfirm => 'Reemplazar';
+
+  @override
+  String get welcomeTitle => 'Tus medicinas,\na su hora';
+
+  @override
+  String get welcomeBody =>
+      'Organiza tus tomas y recibe un aviso cuando te toque la siguiente.';
+
+  @override
+  String get welcomePrivacy => 'Tus datos se quedan en tu teléfono';
+
+  @override
+  String get welcomeAdd => 'Añadir mi primera medicina';
+
+  @override
+  String get welcomeExplore => 'Explorar Mamiro';
+
+  @override
+  String get stepsWelcome => 'Te damos la bienvenida a Mamiro.';
+
+  @override
+  String get stepsCabinet => 'Tu botiquín';
+
+  @override
+  String get stepsStart => 'Empieza con tu primera medicina';
+
+  @override
+  String get stepsAddAction => 'Añadir medicina';
+
+  @override
+  String get stepsAdd => 'Añadir una medicina';
+
+  @override
+  String get stepsTitle => 'Primeros pasos';
+
+  @override
+  String stepsProgress(int count) {
+    return '$count de 3';
+  }
+
+  @override
+  String get stepsEnable => 'Activar notificaciones';
+
+  @override
+  String get stepsTest => 'Probar la alarma';
+
+  @override
+  String get stepsHide => 'Ocultar primeros pasos';
+
+  @override
+  String get stepsAction => 'Activar avisos';
+
+  @override
+  String get stepsDescription => 'Recibe avisos incluso con Mamiro cerrado.';
+
+  @override
+  String stepsReminder(String time) {
+    return '¿Te avisamos a las $time?';
+  }
+
+  @override
+  String get stepsReminders => '¿Te avisamos en cada toma?';
+
+  @override
+  String get stepsPermission =>
+      'Permite las notificaciones para recibir tus recordatorios incluso con la app cerrada.';
+
+  @override
+  String get stepsAllow => 'Permitir notificaciones';
+
+  @override
+  String get stepsDone => 'Completado';
 }
