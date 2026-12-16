@@ -13,6 +13,7 @@ import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/features/today/presentation/today_notifier.dart';
+import 'package:mamiro/features/undo/undo_notice.dart';
 import 'package:mamiro/services/app_providers.dart';
 
 void main() {
@@ -273,6 +274,63 @@ void main() {
       everyElement(DateTime(2026, 8, 26, 8)),
     );
   });
+
+  test(
+    'duplicate slotIds record once and single undo dismisses inline notice',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final now = DateTime(2026, 8, 26, 8, 5);
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = MamiroRepository(database);
+      expect(
+        await repository.initialize(
+          demo: demoCabinet(),
+          now: DateTime(2026, 8, 20),
+        ),
+        isA<Ok<bool, StorageFailure>>(),
+      );
+      var nextId = 0;
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          mamiroRepositoryProvider.overrideWithValue(repository),
+          clockProvider.overrideWithValue(Clock.fixed(now)),
+          idGeneratorProvider.overrideWithValue(() => 'dup-${nextId++}'),
+          currentMinuteProvider.overrideWithValue(AsyncData(now)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(todayNotifierProvider.notifier);
+      final initial = await _waitForToday(
+        container,
+        (state) => state.due.isNotEmpty,
+      );
+      final slot = initial.due.single.slots.first;
+
+      await database.customStatement('''
+        CREATE TRIGGER reject_dup BEFORE INSERT ON dose_events
+        BEGIN SELECT RAISE(ABORT, 'fail once'); END;
+      ''');
+      notifier.takeAll([slot.id, slot.id]);
+      final failed = await _waitForToday(
+        container,
+        (state) => state.failedCounts.isNotEmpty,
+      );
+      expect(failed.failedCounts[slot.id], 1);
+
+      await database.customStatement('DROP TRIGGER reject_dup');
+      notifier.retry(slot.id);
+      await _waitForToday(container, (state) => state.takenCount == 1);
+      expect(container.read(undoNoticeProvider)?.inline, isTrue);
+
+      // Double-tap undo should only revert once and clear the inline notice.
+      notifier.undo(slot.id);
+      notifier.undo(slot.id);
+      await _waitForToday(container, (state) => state.takenCount == 0);
+      expect(container.read(undoNoticeProvider), isNull);
+    },
+  );
 }
 
 Future<TodayState> _waitForToday(

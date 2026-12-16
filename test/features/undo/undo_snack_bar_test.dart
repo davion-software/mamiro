@@ -84,7 +84,9 @@ int? quantityOf(Snapshot snapshot, String id) => snapshot.medications
 
 // Snack bars show on every root Scaffold; the last one is painted on top
 // (above the alarm when it is open).
-Finder undoAction() => find.widgetWithText(SnackBarAction, 'Undo').last;
+Finder undoAction() => find.byType(SnackBarAction).evaluate().isNotEmpty
+    ? find.widgetWithText(SnackBarAction, 'Undo').last
+    : find.widgetWithText(TextButton, 'Undo').last;
 
 void main() {
   testWidgets('Take on Today offers Undo, which returns the pill', (
@@ -103,9 +105,9 @@ void main() {
     // At 19:30 the 8:00 doses are missed; take the first of them.
     await tester.tap(find.widgetWithText(FilledButton, 'Take').first);
     await frames(tester);
-    await tester.tap(find.text('Now (7:30\u202fPM)'));
+    await tester.tap(find.text('Now'));
     await frames(tester);
-    expect(find.text('Taken: Lisinopril'), findsOneWidget);
+    expect(find.text('Taken at 7:30\u202fPM'), findsOneWidget);
     final taken = await read(tester, repository);
     expect(taken.events, hasLength(1));
     expect(taken.events.single.at, DateTime(2026, 8, 26, 19, 30));
@@ -177,14 +179,14 @@ void main() {
         final before = await read(tester, repository);
 
         await tester.tap(
-          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar todas (3)').last,
+          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar las 3').last,
         );
         await frames(tester);
         if (alarm) {
           await tester.tap(find.text('Confirmar las 3 tomas'));
           await frames(tester);
         } else {
-          await tester.tap(find.text('Ahora (19:30)'));
+          await tester.tap(find.text('Ahora'));
           await frames(tester);
         }
         expect(find.text('3 tomas registradas'), findsWidgets);
@@ -197,7 +199,11 @@ void main() {
           );
         }
 
-        await tester.tap(find.widgetWithText(SnackBarAction, 'Deshacer').last);
+        await tester.tap(
+          alarm
+              ? find.widgetWithText(SnackBarAction, 'Deshacer').last
+              : find.text('Deshacer las 3'),
+        );
         await frames(tester);
         final after = await read(tester, repository);
         expect(after.events, isEmpty);
@@ -205,7 +211,7 @@ void main() {
           expect(quantityOf(after, medication.id), medication.quantity);
         }
         expect(
-          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar todas (3)'),
+          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar las 3'),
           findsWidgets,
         );
       },
@@ -223,7 +229,7 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Skip'));
     await frames(tester);
-    expect(find.text('Skipped: Lisinopril'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
     expect((await read(tester, repository)).events, hasLength(1));
 
     await tester.tap(undoAction());
@@ -273,11 +279,14 @@ void main() {
         await frames(tester);
 
         if (!alarm) {
-          await tester.tap(find.text('Now (7:30\u202fPM)'));
+          await tester.tap(find.text('Now'));
           await frames(tester);
         }
 
-        expect(find.text('That change could not be saved.'), findsOneWidget);
+        expect(
+          find.text(alarm ? 'That change could not be saved.' : 'Not saved'),
+          findsOneWidget,
+        );
         expect(find.byType(SnackBarAction), findsNothing);
         expect((await read(tester, repository)).events, isEmpty);
       },
@@ -295,7 +304,7 @@ void main() {
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Take').first);
     await frames(tester);
-    await tester.tap(find.text('Now (7:30\u202fPM)'));
+    await tester.tap(find.text('Now'));
     await frames(tester);
     final notice = ProviderScope.containerOf(
       tester.element(find.byType(MamiroApp)),
@@ -308,22 +317,28 @@ void main() {
       isA<Ok<void, StorageFailure>>(),
     );
 
-    await tester.tap(undoAction());
     await frames(tester);
+    expect(find.text('Undo'), findsNothing);
     final after = await read(tester, repository);
     expect(after.events, isEmpty);
     expect(quantityOf(after, 'demo-lisinopril'), before);
   });
 
-  testWidgets('Undo expires after five seconds', (tester) async {
+  testWidgets('Inline confirmation expires after five seconds', (tester) async {
     final repository = await pumpAt(tester, DateTime(2026, 8, 26, 19, 30));
     await tester.tap(find.widgetWithText(FilledButton, 'Take').first);
     await frames(tester);
-    await tester.tap(find.text('Now (7:30\u202fPM)'));
+    await tester.tap(find.text('Now'));
     await frames(tester);
-    expect(find.text('Taken: Lisinopril'), findsOneWidget);
+    expect(find.text('Taken at 7:30\u202fPM'), findsOneWidget);
 
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MamiroApp)),
+    );
+    expect(container.read(undoNoticeProvider)?.inline, isTrue);
     await tester.pump(const Duration(seconds: 5));
+    expect(container.read(undoNoticeProvider), isNull);
+    expect(find.text('Undo'), findsOneWidget);
     await frames(tester);
 
     expect(find.byType(SnackBar), findsNothing);
@@ -337,5 +352,33 @@ void main() {
     await frames(tester);
 
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('Failed undo from Today group surfaces storage failure', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 8, 26, 19, 30);
+    await pumpAt(tester, now);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MamiroApp)),
+    );
+    final db = container.read(appDatabaseProvider);
+
+    await tester.tap(find.text('Take all (3)'));
+    await frames(tester);
+    await tester.tap(find.text('Now'));
+    await frames(tester);
+    expect(find.text('Undo all 3'), findsOneWidget);
+
+    await db.customStatement('''
+      CREATE TRIGGER reject_undo BEFORE DELETE ON dose_events
+      BEGIN SELECT RAISE(ABORT, 'undo failed'); END;
+    ''');
+
+    await tester.tap(find.text('Undo all 3'));
+    await frames(tester);
+
+    expect(find.text('That change could not be saved.'), findsOneWidget);
+    expect(container.read(undoFailureProvider), isNull);
   });
 }

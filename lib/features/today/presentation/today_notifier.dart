@@ -8,6 +8,7 @@ import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/schedule.dart';
+import 'package:mamiro/core/slot_group.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/features/undo/undo_notice.dart';
@@ -15,27 +16,12 @@ import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/app_providers.dart';
 import 'package:mamiro/services/async_combine.dart';
 
-/// Doses that share a scheduled time.
-@immutable
-final class SlotGroup {
-  const SlotGroup({required this.time, required this.slots});
-
-  final DateTime time;
-  final List<DoseSlot> slots;
-}
-
-List<SlotGroup> groupByTime(Iterable<DoseSlot> slots) {
-  final groups = <SlotGroup>[];
-  for (final slot in slots) {
-    final last = groups.lastOrNull;
-    if (last != null && last.time == slot.scheduledAt) {
-      last.slots.add(slot);
-    } else {
-      groups.add(SlotGroup(time: slot.scheduledAt, slots: [slot]));
-    }
-  }
-  return groups;
-}
+typedef _DoseWrite = ({
+  List<String> ids,
+  DoseAction action,
+  DateTime at,
+  bool adjusted,
+});
 
 @immutable
 final class TodayState {
@@ -51,6 +37,7 @@ final class TodayState {
     required this.showBanner,
     this.failure,
     this.actionFailure,
+    this.failedCounts = const {},
   });
 
   factory TodayState.fromCabinet({
@@ -127,13 +114,30 @@ final class TodayState {
   final bool showBanner;
   final StorageFailure? failure;
   final StorageFailure? actionFailure;
+  final Map<String, int> failedCounts;
+
+  /// Round up so a dose seconds away still shows one minute remaining.
+  int? get minutesUntilNext {
+    final remaining = next?.time.difference(now);
+    if (remaining == null) return null;
+    return (remaining.inMicroseconds / Duration.microsecondsPerMinute).ceil();
+  }
+
+  Set<String> get _openIds => {
+    for (final slot in allSlots)
+      if (slot.status != SlotStatus.taken && slot.status != SlotStatus.skipped)
+        slot.id,
+  };
 
   int get takenCount =>
       done.where((slot) => slot.status == SlotStatus.taken).length;
 
   int get waitingCount => due.fold(0, (sum, group) => sum + group.slots.length);
 
-  TodayState copyWith({StorageFailure? actionFailure}) {
+  TodayState copyWith({
+    StorageFailure? actionFailure,
+    Map<String, int>? failedCounts,
+  }) {
     return TodayState(
       now: now,
       allSlots: allSlots,
@@ -146,11 +150,19 @@ final class TodayState {
       showBanner: showBanner,
       failure: failure,
       actionFailure: actionFailure,
+      failedCounts: failedCounts ?? this.failedCounts,
     );
   }
 }
 
 final class TodayNotifier extends Notifier<AsyncValue<TodayState>> {
+  final _failed = <String, _DoseWrite>{};
+  final _saving = <String>{};
+
+  Map<String, int> get _counts => Map.unmodifiable(
+    _failed.map((id, write) => MapEntry(id, write.ids.length)),
+  );
+
   @override
   AsyncValue<TodayState> build() {
     final now =
@@ -166,12 +178,18 @@ final class TodayNotifier extends Notifier<AsyncValue<TodayState>> {
         second: results.$2,
         third: results.$3,
         onErr: (failure) => TodayState.unavailable(now, failure),
-        onOk: (medications, events, settings) => TodayState.fromCabinet(
-          medications: medications,
-          events: events,
-          showBanner: settings.banners,
-          now: now,
-        ),
+        onOk: (medications, events, settings) {
+          final current = TodayState.fromCabinet(
+            medications: medications,
+            events: events,
+            showBanner: settings.banners,
+            now: now,
+          );
+          if (_failed.isEmpty) return current;
+          final open = current._openIds;
+          _failed.removeWhere((_, write) => !write.ids.every(open.contains));
+          return current.copyWith(failedCounts: _counts);
+        },
       );
     });
   }
@@ -232,78 +250,142 @@ final class TodayNotifier extends Notifier<AsyncValue<TodayState>> {
     );
   }
 
-  /// Records each slot, then offers Undo only if every write succeeded.
+  void retry(String slotId) {
+    final write = _failed[slotId];
+    if (write == null) return;
+    unawaited(
+      _recordAll(
+        write.ids,
+        write.action,
+        at: write.at,
+        timeAdjusted: write.adjusted,
+      ).catchError(unexpectedLogger('mamiro.today', 'today.retry')),
+    );
+  }
+
+  void clearActionFailure() {
+    final current = state.value;
+    if (current == null || current.actionFailure == null) return;
+    state = AsyncData(current.copyWith());
+  }
+
+  /// Retry the original time and selection, never half of a failed group.
   Future<void> _recordAll(
     List<String> slotIds,
     DoseAction action, {
     DateTime? at,
     bool timeAdjusted = false,
   }) async {
-    final recorded = <DoseSlot>[];
-    for (final slotId in slotIds) {
-      final slot = await _record(slotId, action, at: at);
-      if (!ref.mounted || slot == null) return;
-      recorded.add(slot);
+    final current = state.value;
+    if (current == null || slotIds.isEmpty) return;
+    final requested = slotIds.toSet();
+    if (requested.any(_saving.contains)) return;
+    final open = current._openIds;
+    if (!requested.every(open.contains)) return;
+    final slots = [
+      for (final slot in current.allSlots)
+        if (requested.contains(slot.id)) slot,
+    ];
+    if (slots.isEmpty) return;
+    assert(
+      slots.length == 1 || action == DoseAction.taken,
+      'Only taken doses may be recorded as a group',
+    );
+    final recordedIds = [for (final slot in slots) slot.id];
+    final when = at ?? ref.read(clockProvider).now();
+    final repository = ref.read(mamiroRepositoryProvider);
+    final id = ref.read(idGeneratorProvider);
+    _saving.addAll(recordedIds);
+    try {
+      final result = slots.length == 1
+          ? await repository.recordSlot(
+              slot: slots.single,
+              action: action,
+              now: when,
+              eventId: id(),
+            )
+          : await repository.recordTakenGroup([
+              for (final slot in slots)
+                slot.toEvent(id: id(), at: when, action: action),
+            ]);
+      if (!ref.mounted) return;
+      final latest = state.value;
+      if (latest == null) return;
+      final hadFailures = _failed.isNotEmpty;
+      _failed.removeWhere((_, write) => write.ids.any(recordedIds.contains));
+      if (result case Err(:final failure)) {
+        logFailure('mamiro.today', failure);
+        if (recordedIds.every(latest._openIds.contains)) {
+          _failed[slots.first.id] = (
+            ids: List.unmodifiable(recordedIds),
+            action: action,
+            at: when,
+            adjusted: timeAdjusted,
+          );
+        }
+        state = AsyncData(latest.copyWith(failedCounts: _counts));
+        return;
+      }
+      if (hadFailures) {
+        state = AsyncData(latest.copyWith(failedCounts: _counts));
+      }
+      ref
+          .read(undoNoticeProvider.notifier)
+          .recorded(
+            slots,
+            action,
+            inline: true,
+            adjustedTakenAt: timeAdjusted ? when : null,
+          );
+    } finally {
+      _saving.removeAll(recordedIds);
     }
-    ref
-        .read(undoNoticeProvider.notifier)
-        .recorded(recorded, action, adjustedTakenAt: timeAdjusted ? at : null);
   }
 
   Future<void> _undo(String slotId) async {
+    if (_saving.contains(slotId)) return;
     final slot = state.value?.allSlots
         .where((item) => item.id == slotId)
         .firstOrNull;
-    if (slot == null) return;
-    await _write(
-      (repository) => repository.undoSlots(
-        slots: [slot],
-        now: ref.read(clockProvider).now(),
-      ),
-    );
+    if (slot == null ||
+        (slot.status != SlotStatus.taken &&
+            slot.status != SlotStatus.skipped)) {
+      return;
+    }
+    _saving.add(slotId);
+    try {
+      await _write(
+        (repository) => repository.undoSlots(
+          slots: [slot],
+          now: ref.read(clockProvider).now(),
+        ),
+        onSuccess: () {
+          final notice = ref.read(undoNoticeProvider);
+          if (notice != null && notice.slots.any((item) => item.id == slotId)) {
+            ref.read(undoNoticeProvider.notifier).dismissed(notice);
+          }
+        },
+      );
+    } finally {
+      _saving.remove(slotId);
+    }
   }
 
   Future<void> _write(
     Future<Result<void, StorageFailure>> Function(MamiroRepository repository)
-    write,
-  ) async {
-    final current = state.value;
-    final result = await write(ref.read(mamiroRepositoryProvider));
-    if (!ref.mounted || current == null) return;
-    if (result case Err(:final failure)) {
-      logFailure('mamiro.today', failure);
-      state = AsyncData(current.copyWith(actionFailure: failure));
-    }
-  }
-
-  /// Returns the recorded slot, or null when nothing was written.
-  Future<DoseSlot?> _record(
-    String slotId,
-    DoseAction action, {
-    DateTime? at,
+    write, {
+    void Function()? onSuccess,
   }) async {
+    final result = await write(ref.read(mamiroRepositoryProvider));
+    if (!ref.mounted) return;
     final current = state.value;
-    if (current == null) return null;
-    final slot = current.allSlots
-        .where((item) => item.id == slotId)
-        .firstOrNull;
-    if (slot == null) return null;
-    final result = await ref
-        .read(mamiroRepositoryProvider)
-        .recordSlot(
-          slot: slot,
-          action: action,
-          now: at ?? ref.read(clockProvider).now(),
-          eventId: ref.read(idGeneratorProvider)(),
-        );
-    if (!ref.mounted) return null;
+    if (current == null) return;
     switch (result) {
       case Ok():
-        return slot;
+        onSuccess?.call();
       case Err(:final failure):
         logFailure('mamiro.today', failure);
         state = AsyncData(current.copyWith(actionFailure: failure));
-        return null;
     }
   }
 }
