@@ -116,6 +116,25 @@ void main() {
     expect(gateway.settingsOpened, 0);
   });
 
+  testWidgets(
+    'full-screen warning offers the Android permission when missing',
+    (tester) async {
+      final gateway = FakeAlarmGateway(
+        grantedAccess: const AlarmAccess(
+          notifications: true,
+          exactTiming: true,
+          fullScreen: false,
+        ),
+      );
+      await _pumpToday(tester, gateway);
+      expect(find.text('Alarms won’t open in full screen'), findsOneWidget);
+      await tester.tap(find.text('Allow'));
+      await tester.pump();
+      expect(gateway.fullScreenRequests, 1);
+      expect(gateway.exactTimingRequests, 0);
+    },
+  );
+
   for (final exactTiming in [true, null]) {
     testWidgets('with granted access ($exactTiming) Today shows no warning', (
       tester,

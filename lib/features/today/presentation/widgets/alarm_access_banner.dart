@@ -41,6 +41,15 @@ final class AlarmAccessBanner extends ConsumerWidget {
             icon: Icons.schedule,
             fix: gateway.requestExactTiming,
           )
+        : access.fullScreen == false
+        ? (
+            message: l10n.accessBannerFullScreen,
+            action: l10n.allow,
+            background: colors.warningContainer,
+            foreground: colors.warning,
+            icon: Icons.fullscreen_rounded,
+            fix: gateway.requestFullScreen,
+          )
         : null;
     if (issue == null) return const SizedBox.shrink();
     return Padding(

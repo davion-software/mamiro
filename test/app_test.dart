@@ -59,13 +59,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppFrames(tester);
-    expect(
-      find.textContaining(
-        'Alarms ring at dose time, even when Mamiro is closed',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('ALARM ACCESS'), findsOneWidget);
+    expect(find.text('Notifications enabled'), findsOneWidget);
+    expect(find.text('Snooze alarm'), findsOneWidget);
   });
 
   testWidgets('launch schedules OS alarms and asks for notifications', (
@@ -204,14 +199,17 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppFrames(tester);
 
+    await tester.tap(find.text('Theme'));
+    await pumpAppFrames(tester);
+    expect(find.text('Default'), findsOneWidget);
     final option = find.text('Teal & coral');
-    await tester.scrollUntilVisible(option, 200);
+
     await tester.tap(option);
     await pumpAppFrames(tester);
 
     final context = tester.element(find.text('Teal & coral'));
     expect(context.colors, MamiroColors.of(ThemeChoice.tealCoral));
-    expect(find.text('Default'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('a late take asks when it was really taken', (tester) async {
