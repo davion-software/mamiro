@@ -65,6 +65,7 @@ Future<MamiroRepository> pumpAt(
       child: const MamiroApp(),
     ),
   );
+  await tester.pump(const Duration(milliseconds: 800));
   await frames(tester);
   return repository;
 }

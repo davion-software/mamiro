@@ -36,10 +36,12 @@ Future<void> bootstrap() async {
   final repository = MamiroRepository(database);
   const appClock = Clock();
   final initialization = await repository.initialize(now: appClock.now());
+  final bool firstLaunch;
   switch (initialization) {
-    case Ok():
-      break;
+    case Ok(:final value):
+      firstLaunch = value;
     case Err(:final failure):
+      firstLaunch = false;
       developer.log(failure.code, name: 'mamiro.bootstrap');
   }
 
@@ -66,7 +68,7 @@ Future<void> bootstrap() async {
         idGeneratorProvider.overrideWithValue(idGenerator),
         alarmGatewayProvider.overrideWithValue(alarmGateway),
       ],
-      child: const MamiroApp(),
+      child: MamiroApp(firstLaunch: firstLaunch),
     ),
   );
 }

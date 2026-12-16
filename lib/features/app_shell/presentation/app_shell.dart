@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mamiro/core/onboarding_stage.dart';
+import 'package:mamiro/features/onboarding/presentation/onboarding_notifier.dart';
+import 'package:mamiro/features/onboarding/presentation/welcome_screen.dart';
 import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/theme/palette.dart';
 import 'package:mamiro/theme/widgets/coral_surface.dart';
 
-final class AppShell extends StatelessWidget {
+final class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stage = ref.watch(onboardingProvider);
+    if (stage.isLoading && !stage.hasValue) return const SizedBox.expand();
+    if (stage.value == OnboardingStage.welcome) return const WelcomeScreen();
     final index = navigationShell.currentIndex;
     final l10n = context.l10n;
     return Scaffold(

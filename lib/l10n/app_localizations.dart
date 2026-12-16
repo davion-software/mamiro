@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @primerActions.
   ///
   /// In en, this message translates to:
-  /// **'Take, snooze, or skip right from the notification.'**
+  /// **'Manage single doses from the notification. Open Mamiro to review a group.'**
   String get primerActions;
 
   /// No description provided for @primerLater.
@@ -1663,6 +1663,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace'**
   String get restoreConfirm;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicines,\non time'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your doses and get a reminder when the next one is due.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on your phone'**
+  String get welcomePrivacy;
+
+  /// No description provided for @welcomeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add my first medicine'**
+  String get welcomeAdd;
+
+  /// No description provided for @welcomeExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Mamiro'**
+  String get welcomeExplore;
+
+  /// No description provided for @stepsWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Mamiro.'**
+  String get stepsWelcome;
+
+  /// No description provided for @stepsCabinet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cabinet'**
+  String get stepsCabinet;
+
+  /// No description provided for @stepsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your first medicine'**
+  String get stepsStart;
+
+  /// No description provided for @stepsAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add medicine'**
+  String get stepsAddAction;
+
+  /// No description provided for @stepsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medicine'**
+  String get stepsAdd;
+
+  /// No description provided for @stepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First steps'**
+  String get stepsTitle;
+
+  /// No description provided for @stepsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 3'**
+  String stepsProgress(int count);
+
+  /// No description provided for @stepsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get stepsEnable;
+
+  /// No description provided for @stepsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the alarm'**
+  String get stepsTest;
+
+  /// No description provided for @stepsHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide first steps'**
+  String get stepsHide;
+
+  /// No description provided for @stepsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders'**
+  String get stepsAction;
+
+  /// No description provided for @stepsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Get reminders even when Mamiro is closed.'**
+  String get stepsDescription;
+
+  /// No description provided for @stepsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind you at {time}?'**
+  String stepsReminder(String time);
+
+  /// No description provided for @stepsReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind you at each dose?'**
+  String get stepsReminders;
+
+  /// No description provided for @stepsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications to get reminders even when the app is closed.'**
+  String get stepsPermission;
+
+  /// No description provided for @stepsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get stepsAllow;
+
+  /// No description provided for @stepsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get stepsDone;
 }
 
 class _AppLocalizationsDelegate

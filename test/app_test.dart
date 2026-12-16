@@ -363,6 +363,10 @@ void main() {
       expect(find.text('So Mamiro rings on time'), findsOneWidget);
       expect(gateway.notificationRequests, 0);
 
+      gateway.grantedAccess = const AlarmAccess(
+        notifications: true,
+        exactTiming: false,
+      );
       await tester.tap(find.text('Allow alarms'));
       await pumpAppFrames(tester);
 
