@@ -1492,6 +1492,20 @@ class $DoseEventsTable extends DoseEvents
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _inventoryDebitedMeta = const VerificationMeta(
+    'inventoryDebited',
+  );
+  @override
+  late final GeneratedColumn<bool> inventoryDebited = GeneratedColumn<bool>(
+    'inventory_debited',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("inventory_debited" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1501,6 +1515,7 @@ class $DoseEventsTable extends DoseEvents
     occurredAtUtcMs,
     action,
     snoozeUntilUtcMs,
+    inventoryDebited,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1580,6 +1595,15 @@ class $DoseEventsTable extends DoseEvents
         ),
       );
     }
+    if (data.containsKey('inventory_debited')) {
+      context.handle(
+        _inventoryDebitedMeta,
+        inventoryDebited.isAcceptableOrUnknown(
+          data['inventory_debited']!,
+          _inventoryDebitedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1617,6 +1641,10 @@ class $DoseEventsTable extends DoseEvents
         DriftSqlType.int,
         data['${effectivePrefix}snooze_until_utc_ms'],
       ),
+      inventoryDebited: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}inventory_debited'],
+      ),
     );
   }
 
@@ -1637,6 +1665,9 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
   final int occurredAtUtcMs;
   final String action;
   final int? snoozeUntilUtcMs;
+
+  /// Null only for legacy events whose stock movement is unknown.
+  final bool? inventoryDebited;
   const DoseEventRow({
     required this.id,
     required this.medicationId,
@@ -1645,6 +1676,7 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
     required this.occurredAtUtcMs,
     required this.action,
     this.snoozeUntilUtcMs,
+    this.inventoryDebited,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1657,6 +1689,9 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
     map['action'] = Variable<String>(action);
     if (!nullToAbsent || snoozeUntilUtcMs != null) {
       map['snooze_until_utc_ms'] = Variable<int>(snoozeUntilUtcMs);
+    }
+    if (!nullToAbsent || inventoryDebited != null) {
+      map['inventory_debited'] = Variable<bool>(inventoryDebited);
     }
     return map;
   }
@@ -1672,6 +1707,9 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
       snoozeUntilUtcMs: snoozeUntilUtcMs == null && nullToAbsent
           ? const Value.absent()
           : Value(snoozeUntilUtcMs),
+      inventoryDebited: inventoryDebited == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inventoryDebited),
     );
   }
 
@@ -1688,6 +1726,7 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
       occurredAtUtcMs: serializer.fromJson<int>(json['occurredAtUtcMs']),
       action: serializer.fromJson<String>(json['action']),
       snoozeUntilUtcMs: serializer.fromJson<int?>(json['snoozeUntilUtcMs']),
+      inventoryDebited: serializer.fromJson<bool?>(json['inventoryDebited']),
     );
   }
   @override
@@ -1701,6 +1740,7 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
       'occurredAtUtcMs': serializer.toJson<int>(occurredAtUtcMs),
       'action': serializer.toJson<String>(action),
       'snoozeUntilUtcMs': serializer.toJson<int?>(snoozeUntilUtcMs),
+      'inventoryDebited': serializer.toJson<bool?>(inventoryDebited),
     };
   }
 
@@ -1712,6 +1752,7 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
     int? occurredAtUtcMs,
     String? action,
     Value<int?> snoozeUntilUtcMs = const Value.absent(),
+    Value<bool?> inventoryDebited = const Value.absent(),
   }) => DoseEventRow(
     id: id ?? this.id,
     medicationId: medicationId ?? this.medicationId,
@@ -1722,6 +1763,9 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
     snoozeUntilUtcMs: snoozeUntilUtcMs.present
         ? snoozeUntilUtcMs.value
         : this.snoozeUntilUtcMs,
+    inventoryDebited: inventoryDebited.present
+        ? inventoryDebited.value
+        : this.inventoryDebited,
   );
   DoseEventRow copyWithCompanion(DoseEventsCompanion data) {
     return DoseEventRow(
@@ -1742,6 +1786,9 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
       snoozeUntilUtcMs: data.snoozeUntilUtcMs.present
           ? data.snoozeUntilUtcMs.value
           : this.snoozeUntilUtcMs,
+      inventoryDebited: data.inventoryDebited.present
+          ? data.inventoryDebited.value
+          : this.inventoryDebited,
     );
   }
 
@@ -1754,7 +1801,8 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
           ..write('scheduledAtUtcMs: $scheduledAtUtcMs, ')
           ..write('occurredAtUtcMs: $occurredAtUtcMs, ')
           ..write('action: $action, ')
-          ..write('snoozeUntilUtcMs: $snoozeUntilUtcMs')
+          ..write('snoozeUntilUtcMs: $snoozeUntilUtcMs, ')
+          ..write('inventoryDebited: $inventoryDebited')
           ..write(')'))
         .toString();
   }
@@ -1768,6 +1816,7 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
     occurredAtUtcMs,
     action,
     snoozeUntilUtcMs,
+    inventoryDebited,
   );
   @override
   bool operator ==(Object other) =>
@@ -1779,7 +1828,8 @@ class DoseEventRow extends DataClass implements Insertable<DoseEventRow> {
           other.scheduledAtUtcMs == this.scheduledAtUtcMs &&
           other.occurredAtUtcMs == this.occurredAtUtcMs &&
           other.action == this.action &&
-          other.snoozeUntilUtcMs == this.snoozeUntilUtcMs);
+          other.snoozeUntilUtcMs == this.snoozeUntilUtcMs &&
+          other.inventoryDebited == this.inventoryDebited);
 }
 
 class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
@@ -1790,6 +1840,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
   final Value<int> occurredAtUtcMs;
   final Value<String> action;
   final Value<int?> snoozeUntilUtcMs;
+  final Value<bool?> inventoryDebited;
   final Value<int> rowid;
   const DoseEventsCompanion({
     this.id = const Value.absent(),
@@ -1799,6 +1850,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
     this.occurredAtUtcMs = const Value.absent(),
     this.action = const Value.absent(),
     this.snoozeUntilUtcMs = const Value.absent(),
+    this.inventoryDebited = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DoseEventsCompanion.insert({
@@ -1809,6 +1861,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
     required int occurredAtUtcMs,
     required String action,
     this.snoozeUntilUtcMs = const Value.absent(),
+    this.inventoryDebited = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        medicationId = Value(medicationId),
@@ -1824,6 +1877,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
     Expression<int>? occurredAtUtcMs,
     Expression<String>? action,
     Expression<int>? snoozeUntilUtcMs,
+    Expression<bool>? inventoryDebited,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1834,6 +1888,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
       if (occurredAtUtcMs != null) 'occurred_at_utc_ms': occurredAtUtcMs,
       if (action != null) 'action': action,
       if (snoozeUntilUtcMs != null) 'snooze_until_utc_ms': snoozeUntilUtcMs,
+      if (inventoryDebited != null) 'inventory_debited': inventoryDebited,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1846,6 +1901,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
     Value<int>? occurredAtUtcMs,
     Value<String>? action,
     Value<int?>? snoozeUntilUtcMs,
+    Value<bool?>? inventoryDebited,
     Value<int>? rowid,
   }) {
     return DoseEventsCompanion(
@@ -1856,6 +1912,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
       occurredAtUtcMs: occurredAtUtcMs ?? this.occurredAtUtcMs,
       action: action ?? this.action,
       snoozeUntilUtcMs: snoozeUntilUtcMs ?? this.snoozeUntilUtcMs,
+      inventoryDebited: inventoryDebited ?? this.inventoryDebited,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1884,6 +1941,9 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
     if (snoozeUntilUtcMs.present) {
       map['snooze_until_utc_ms'] = Variable<int>(snoozeUntilUtcMs.value);
     }
+    if (inventoryDebited.present) {
+      map['inventory_debited'] = Variable<bool>(inventoryDebited.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1900,6 +1960,7 @@ class DoseEventsCompanion extends UpdateCompanion<DoseEventRow> {
           ..write('occurredAtUtcMs: $occurredAtUtcMs, ')
           ..write('action: $action, ')
           ..write('snoozeUntilUtcMs: $snoozeUntilUtcMs, ')
+          ..write('inventoryDebited: $inventoryDebited, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3687,6 +3748,7 @@ typedef $$DoseEventsTableCreateCompanionBuilder = DoseEventsCompanion Function({
   required int occurredAtUtcMs,
   required String action,
   Value<int?> snoozeUntilUtcMs,
+  Value<bool?> inventoryDebited,
   Value<int> rowid,
 });
 typedef $$DoseEventsTableUpdateCompanionBuilder = DoseEventsCompanion Function({
@@ -3697,6 +3759,7 @@ typedef $$DoseEventsTableUpdateCompanionBuilder = DoseEventsCompanion Function({
   Value<int> occurredAtUtcMs,
   Value<String> action,
   Value<int?> snoozeUntilUtcMs,
+  Value<bool?> inventoryDebited,
   Value<int> rowid,
 });
 
@@ -3758,6 +3821,11 @@ class $$DoseEventsTableFilterComposer
 
   ColumnFilters<int> get snoozeUntilUtcMs => $composableBuilder(
     column: $table.snoozeUntilUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get inventoryDebited => $composableBuilder(
+    column: $table.inventoryDebited,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3824,6 +3892,11 @@ class $$DoseEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get inventoryDebited => $composableBuilder(
+    column: $table.inventoryDebited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$MedicationsTableOrderingComposer get medicationId {
     final $$MedicationsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3880,6 +3953,11 @@ class $$DoseEventsTableAnnotationComposer
 
   GeneratedColumn<int> get snoozeUntilUtcMs => $composableBuilder(
     column: $table.snoozeUntilUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get inventoryDebited => $composableBuilder(
+    column: $table.inventoryDebited,
     builder: (column) => column,
   );
 
@@ -3942,6 +4020,7 @@ class $$DoseEventsTableTableManager
                 Value<int> occurredAtUtcMs = const Value.absent(),
                 Value<String> action = const Value.absent(),
                 Value<int?> snoozeUntilUtcMs = const Value.absent(),
+                Value<bool?> inventoryDebited = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DoseEventsCompanion(
                 id: id,
@@ -3951,6 +4030,7 @@ class $$DoseEventsTableTableManager
                 occurredAtUtcMs: occurredAtUtcMs,
                 action: action,
                 snoozeUntilUtcMs: snoozeUntilUtcMs,
+                inventoryDebited: inventoryDebited,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3962,6 +4042,7 @@ class $$DoseEventsTableTableManager
                 required int occurredAtUtcMs,
                 required String action,
                 Value<int?> snoozeUntilUtcMs = const Value.absent(),
+                Value<bool?> inventoryDebited = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DoseEventsCompanion.insert(
                 id: id,
@@ -3971,6 +4052,7 @@ class $$DoseEventsTableTableManager
                 occurredAtUtcMs: occurredAtUtcMs,
                 action: action,
                 snoozeUntilUtcMs: snoozeUntilUtcMs,
+                inventoryDebited: inventoryDebited,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
