@@ -235,5 +235,21 @@
   "addPills": "{count, plural, =1{Añadir 1 pastilla} other{Añadir {count} pastillas}}",
   "increaseCount": "Añadir una pastilla",
   "decreaseCount": "Restar una pastilla",
-  "doseTime": "Hora de toma"
+  "doseTime": "Hora de toma",
+  "alarmTaken": "Ya tomé {name}",
+  "alarmTime": "Tomas de las {time}",
+  "alarmPending": "{count, plural, =1{1 pendiente ahora} other{{count} pendientes}}",
+  "alarmShow": "Ver las {count}",
+  "alarmRecordGroup": "Registrar las {count} juntas",
+  "alarmReview": "¿Ya tomaste las {count}?",
+  "alarmReviewBody": "Se marcarán como tomadas solo estas medicinas.",
+  "alarmConfirm": "Confirmar las {count} tomas",
+  "alarmBack": "Volver",
+  "alarmChoose": "Elige una medicina",
+  "alarmChooseHelp": "Toca una ficha para verla en la alarma.",
+  "alarmCurrent": "Actual",
+  "alarmReminder": "Toma pospuesta",
+  "alarmOriginal": "Programada a las {time}",
+  "alarmDeferred": "{name} pospuesta hasta las {time}",
+  "alarmTestStop": "Finalizar prueba"
 }

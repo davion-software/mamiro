@@ -859,4 +859,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseTime => 'Dose time';
+
+  @override
+  String alarmTaken(String name) {
+    return 'I took $name';
+  }
+
+  @override
+  String alarmTime(String time) {
+    return 'Doses at $time';
+  }
+
+  @override
+  String alarmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 due now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alarmShow(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String alarmRecordGroup(int count) {
+    return 'Log all $count doses';
+  }
+
+  @override
+  String alarmReview(int count) {
+    return 'Did you take all $count?';
+  }
+
+  @override
+  String get alarmReviewBody =>
+      'Only these medications will be marked as taken.';
+
+  @override
+  String alarmConfirm(int count) {
+    return 'Confirm $count doses';
+  }
+
+  @override
+  String get alarmBack => 'Back';
+
+  @override
+  String get alarmChoose => 'Choose a medication';
+
+  @override
+  String get alarmChooseHelp => 'Tap a medication to see it on the alarm.';
+
+  @override
+  String get alarmCurrent => 'Current';
+
+  @override
+  String get alarmReminder => 'Snoozed dose';
+
+  @override
+  String alarmOriginal(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String alarmDeferred(String name, String time) {
+    return '$name snoozed until $time';
+  }
+
+  @override
+  String get alarmTestStop => 'Stop test';
 }
