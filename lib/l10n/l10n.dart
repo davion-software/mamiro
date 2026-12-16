@@ -49,6 +49,14 @@ final class Formats {
     return clock(DateTime(2000, 1, 1, wrapped ~/ 60, wrapped % 60));
   }
 
+  String countdown(int minutes) {
+    final hours = minutes ~/ Duration.minutesPerHour;
+    final remainder = minutes % Duration.minutesPerHour;
+    if (hours == 0) return l10n.todayInMinutes(minutes);
+    if (remainder == 0) return l10n.todayInHours(hours);
+    return l10n.todayInHoursMinutes(hours, remainder);
+  }
+
   String times(List<int> timesMinutes) {
     final sorted = [...timesMinutes]..sort();
     return sorted.map(minutes).join(' · ');
