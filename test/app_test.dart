@@ -113,7 +113,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Aspirin');
     await tester.enterText(find.byType(TextFormField).at(1), '81 mg');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save medication'));
     await pumpAppFrames(tester);
 
     expect(find.text('Aspirin'), findsOneWidget);
@@ -185,7 +185,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), '81 mg');
     await tester.tap(find.text('Specific days'));
     await pumpAppFrames(tester);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save medication'));
     await pumpAppFrames(tester);
 
     expect(find.text('Pick at least one day'), findsOneWidget);

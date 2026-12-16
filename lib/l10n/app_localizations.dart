@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @restockField.
   ///
   /// In en, this message translates to:
-  /// **'Pills added'**
+  /// **'Pills to add'**
   String get restockField;
 
   /// No description provided for @restockConfirm.
@@ -377,13 +377,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyCabinetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your cabinet is empty.'**
+  /// **'Your first medication'**
   String get emptyCabinetTitle;
 
   /// No description provided for @emptyCabinetBody.
   ///
   /// In en, this message translates to:
-  /// **'Add what you take and Mamiro will ring at each dose.'**
+  /// **'Add it to your cabinet and Mimo will remind you when it’s time.'**
   String get emptyCabinetBody;
 
   /// No description provided for @addMedication.
@@ -755,14 +755,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Remove from the cabinet?'**
-  String get deleteTitle;
+  /// **'Remove {name}?'**
+  String deleteTitle(String name);
 
   /// No description provided for @deleteBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} will leave Today and its alarms will stop. Past history is kept.'**
-  String deleteBody(String name);
+  /// **'It will leave Today and its alarms will stop. Your history will be kept.'**
+  String get deleteBody;
 
   /// No description provided for @delete.
   ///
@@ -1333,6 +1333,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No doses were scheduled.'**
   String get historyDayEmpty;
+
+  /// No description provided for @cabinetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medication} other{{count} medications}}'**
+  String cabinetCount(int count);
+
+  /// No description provided for @cabinetSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search medications'**
+  String get cabinetSearch;
+
+  /// No description provided for @cabinetNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching medications'**
+  String get cabinetNoMatches;
+
+  /// No description provided for @cabinetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All medications'**
+  String get cabinetAll;
+
+  /// No description provided for @cabinetOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other medications'**
+  String get cabinetOthers;
+
+  /// No description provided for @cabinetStockOk.
+  ///
+  /// In en, this message translates to:
+  /// **'No refills needed'**
+  String get cabinetStockOk;
+
+  /// No description provided for @cabinetSortAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort A to Z'**
+  String get cabinetSortAscending;
+
+  /// No description provided for @cabinetSortDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Z to A'**
+  String get cabinetSortDescending;
+
+  /// No description provided for @cabinetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cabinetEdit;
+
+  /// No description provided for @cabinetFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get cabinetFrequency;
+
+  /// No description provided for @cabinetQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get cabinetQuantity;
+
+  /// No description provided for @restockPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than zero'**
+  String get restockPositive;
+
+  /// No description provided for @medicationPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get medicationPreview;
+
+  /// No description provided for @editorSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get editorSchedule;
+
+  /// No description provided for @editorAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape and color'**
+  String get editorAppearance;
+
+  /// No description provided for @editorColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get editorColor;
+
+  /// No description provided for @editorExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory and notes'**
+  String get editorExtras;
+
+  /// No description provided for @editorOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get editorOptional;
+
+  /// No description provided for @editorApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get editorApply;
+
+  /// No description provided for @editorSelectDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose days'**
+  String get editorSelectDays;
+
+  /// No description provided for @editorAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pills on hand'**
+  String get editorAvailable;
+
+  /// No description provided for @editorThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill at'**
+  String get editorThreshold;
+
+  /// No description provided for @editorQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pill} other{{count} pills}}'**
+  String editorQuantity(int count);
+
+  /// No description provided for @editorRefillAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill at {count}'**
+  String editorRefillAt(int count);
+
+  /// No description provided for @editorSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save medication'**
+  String get editorSave;
+
+  /// No description provided for @restockTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New total'**
+  String get restockTotal;
+
+  /// No description provided for @addPills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 pill} other{Add {count} pills}}'**
+  String addPills(int count);
+
+  /// No description provided for @increaseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one pill'**
+  String get increaseCount;
+
+  /// No description provided for @decreaseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract one pill'**
+  String get decreaseCount;
+
+  /// No description provided for @doseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose time'**
+  String get doseTime;
 }
 
 class _AppLocalizationsDelegate
