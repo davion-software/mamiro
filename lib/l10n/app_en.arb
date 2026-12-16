@@ -280,14 +280,14 @@
     }
   },
   "settingsTitle": "Settings",
-  "settingsIntro": "Alarms ring at dose time, even when Mamiro is closed.",
+  "settingsIntro": "Mamiro can alert you even when the app is closed.",
   "sectionAccess": "Alarm access",
   "accessNotifications": "Notifications",
-  "accessNotificationsHelp": "Needed to ring while closed",
+  "accessNotificationsHelp": "Get alarms when the app is closed.",
   "accessExact": "Exact timing",
   "accessExactHelp": "Ring on the minute",
   "accessFullScreen": "Full-screen alarms",
-  "accessFullScreenHelp": "Show over the lock screen. Android can't report this, so check it in system settings.",
+  "accessFullScreenHelp": "Show alarms over the lock screen",
   "allow": "Allow",
   "open": "Open",
   "allowed": "Allowed",
@@ -296,9 +296,9 @@
   "soundHelp": "Alarm tone at dose time",
   "vibration": "Vibration",
   "vibrationHelp": "Vibrate with the alarm",
-  "banners": "Due-now strip",
-  "bannersHelp": "Show waiting doses at the top of Today",
-  "sectionSnooze": "Snooze length",
+  "banners": "Pending doses",
+  "bannersHelp": "On the Today screen",
+  "sectionSnooze": "Snooze alarm",
   "minutesShort": "{minutes} min",
   "@minutesShort": {
     "placeholders": {
@@ -307,10 +307,10 @@
       }
     }
   },
-  "sectionTest": "Try it",
+  "sectionTest": "Test",
   "testNow": "Test alarm now",
   "testClosed": "Test with the app closed",
-  "testClosedHelp": "Rings in 10 seconds. Close Mamiro to check it.",
+  "testClosedHelp": "Close Mamiro within 10 seconds to test the alarm with the app closed.",
   "testScheduled": "Test alarm set for {time}",
   "@testScheduled": {
     "placeholders": {
@@ -638,5 +638,14 @@
       }
     }
   },
-  "alarmTestStop": "Stop test"
+  "alarmTestStop": "Stop test",
+  "settingsDevice": "On this device",
+  "notificationsActive": "Notifications enabled",
+  "enableNotifications": "Enable notifications",
+  "reviewAccess": "Review",
+  "themePickerTitle": "Mamiro theme",
+  "accessBannerFullScreen": "Alarms won’t open in full screen",
+  "restoreTitle": "Replace your medications and history?",
+  "restoreBody": "The demo replaces your medications with examples and deletes your dose history. This cannot be undone.",
+  "restoreConfirm": "Replace"
 }
