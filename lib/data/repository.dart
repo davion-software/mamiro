@@ -10,6 +10,7 @@ import 'package:mamiro/core/app_settings.dart';
 import 'package:mamiro/core/dose_event.dart';
 import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
+import 'package:mamiro/core/onboarding_stage.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/snapshot.dart';
 import 'package:mamiro/core/storage_failure.dart';
@@ -24,20 +25,25 @@ final class MamiroRepository {
   }
 
   static const legacySnapshotKey = 'mamiro.snapshot.v1';
+  static const _archiveStartKey = 'history.archive_from_utc_ms';
   static const _initializedKey = 'database.initialized';
+  static const _onboardingKey = 'onboarding.stage';
   static const _permissionPrimerKey = 'onboarding.permission_primer_shown';
 
   final AppDatabase _database;
   SharedPreferences? _legacyPreferences;
 
-  Stream<Result<List<Medication>, StorageFailure>> watchMedications() {
+  Stream<Result<List<Medication>, StorageFailure>> watchMedications({
+    DateTime? historySince,
+  }) {
     return _watch(
       readsFrom: {
         _database.medications,
         _database.medicationTimes,
         _database.medicationDays,
+        if (historySince != null) _database.doseEvents,
       },
-      load: _loadMedications,
+      load: () => _loadMedications(historySince: historySince),
       triggerSql: 'SELECT 1 AS medications_watch',
       sqliteOp: 'medications.watch.sqlite',
       formatOp: 'medications.watch.format',
@@ -98,10 +104,10 @@ final class MamiroRepository {
     }
   }
 
-  /// Seeds the demo cabinet on first launch. Its doses start on [now]'s day,
-  /// so a fresh install has no history of missed doses.
+  /// Start empty unless importing a cabinet or explicitly seeding fixtures.
+  /// Returns true only when this call created a brand-new user cabinet.
   @useResult
-  Future<Result<void, StorageFailure>> initialize({
+  Future<Result<bool, StorageFailure>> initialize({
     DateTime? now,
     List<Medication>? demo,
   }) async {
@@ -110,7 +116,7 @@ final class MamiroRepository {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: true):
-        return const Ok(null);
+        return const Ok(false);
       case Ok(value: false):
         break;
     }
@@ -119,19 +125,29 @@ final class MamiroRepository {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
+        final firstLaunch = value == null && demo == null;
         final result = await _write('initialize', () async {
           final snapshot =
               value ??
               Snapshot(
                 initialized: true,
-                medications: demo ?? demoCabinet(),
+                medications: demo ?? const [],
                 events: const [],
                 settings: AppSettings.defaults,
               );
           await _database.transaction(() async {
-            await _replaceSnapshot(
+            if (firstLaunch) {
+              await _database
+                  .into(_database.metadata)
+                  .insert(
+                    MetadataCompanion.insert(
+                      key: _onboardingKey,
+                      value: OnboardingStage.welcome.name,
+                    ),
+                  );
+            }
+            await _importSnapshot(
               snapshot,
-              clearExisting: false,
               seededAt: value == null ? now : null,
             );
             await _database
@@ -141,25 +157,42 @@ final class MamiroRepository {
                 );
           });
         });
-        if (result case Err()) return result;
+        if (result case Err(:final failure)) return Err(failure);
         if (value != null) {
           final cleanup = await _removeLegacySnapshot();
-          if (cleanup case Err()) return cleanup;
+          if (cleanup case Err(:final failure)) return Err(failure);
         }
-        return const Ok(null);
+        return Ok(firstLaunch);
     }
   }
 
   @useResult
   Future<Result<void, StorageFailure>> upsertMedication(
     Medication medication,
-    DateTime now,
-  ) {
-    return _write('medication.upsert', () {
+    DateTime now, {
+    bool preserveQuantity = false,
+  }) async {
+    // An editor opened before a deletion or reset must never recreate its row.
+    var stale = false;
+    final result = await _write('medication.upsert', () {
       return _database.transaction(() async {
-        await _writeMedication(medication, now);
+        final existing = await _medicationById(medication.id);
+        final start = medication.startsOn;
+        if (start != null &&
+            (existing == null ||
+                existing.isDeleted ||
+                existing.createdAtUtcMs != utcMs(start))) {
+          stale = true;
+          return;
+        }
+        // A restock or a dose may have changed the count during editing.
+        final saved = preserveQuantity && existing?.quantity != null
+            ? medication.copyWith(quantity: existing?.quantity)
+            : medication;
+        await _writeMedication(saved, now, existing: existing);
       });
     });
+    return stale ? Err(StorageNotFound(medication.id)) : result;
   }
 
   @useResult
@@ -169,15 +202,27 @@ final class MamiroRepository {
   ) {
     return _write('medication.delete', () {
       return _database.transaction(() async {
-        await (_database.update(
-          _database.medications,
-        )..where((row) => row.id.equals(id))).write(
-          MedicationsCompanion(
-            isDeleted: const Value(true),
-            deletedAtUtcMs: Value(utcMs(now)),
-            updatedAtUtcMs: Value(utcMs(now)),
-          ),
-        );
+        // Earlier versions also soft-deleted the cabinet on a full reset.
+        // Only infer unlogged misses from archives known to survive a reset.
+        await _database
+            .into(_database.metadata)
+            .insert(
+              MetadataCompanion.insert(
+                key: _archiveStartKey,
+                value: utcMs(now).toString(),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+        // A repeated delete must not move the boundary history freezes at.
+        await (_database.update(_database.medications)
+              ..where((row) => row.id.equals(id) & row.isDeleted.equals(false)))
+            .write(
+              MedicationsCompanion(
+                isDeleted: const Value(true),
+                deletedAtUtcMs: Value(utcMs(now)),
+                updatedAtUtcMs: Value(utcMs(now)),
+              ),
+            );
       });
     });
   }
@@ -206,63 +251,105 @@ final class MamiroRepository {
     DoseEvent event, {
     required bool decrementQuantity,
   }) {
-    return _write('dose.record', () {
-      return _database.transaction(() async {
-        final resolved =
-            await (_database.select(_database.doseEvents)..where(
-                  (row) =>
-                      row.medicationId.equals(event.medicationId) &
-                      row.scheduledAtUtcMs.equals(utcMs(event.scheduledAt)) &
-                      row.action.isIn(const ['taken', 'skipped']),
-                ))
-                .getSingleOrNull();
-        if (resolved != null) return;
-        await _insertEvent(event);
-        if (!decrementQuantity) return;
-        final medication = await (_database.select(
-          _database.medications,
-        )..where((row) => row.id.equals(event.medicationId))).getSingleOrNull();
-        final quantity = medication?.quantity;
-        if (medication == null || quantity == null) return;
-        await (_database.update(
-          _database.medications,
-        )..where((row) => row.id.equals(event.medicationId))).write(
-          MedicationsCompanion(
-            quantity: Value(quantity > 0 ? quantity - 1 : 0),
-            updatedAtUtcMs: Value(utcMs(event.at)),
-          ),
-        );
-      });
-    });
+    return _write(
+      'dose.record',
+      () => _database.transaction(
+        () => _recordDose(event, decrementQuantity: decrementQuantity),
+      ),
+    );
   }
 
-  /// Reverts a Take or Skip so the slot is open again. Undoing a Take puts
-  /// the pill back in the count.
+  /// The reviewed alarm group and its stock changes commit together.
   @useResult
-  Future<Result<void, StorageFailure>> undoSlot({
-    required String medicationId,
-    required DateTime scheduledAt,
+  Future<Result<void, StorageFailure>> recordTakenGroup(
+    List<DoseEvent> events,
+  ) {
+    return _write(
+      'dose.group',
+      () => _database.transaction(() async {
+        for (final event in events) {
+          await _recordDose(
+            event,
+            decrementQuantity: event.action == DoseAction.taken,
+          );
+        }
+      }),
+    );
+  }
+
+  Future<void> _recordDose(
+    DoseEvent event, {
+    required bool decrementQuantity,
+  }) async {
+    final medication = await _medicationById(event.medicationId);
+    // A stale alarm or screen must not log doses for a deleted or wiped
+    // medication: its history stays frozen at the moment it was removed.
+    if (medication == null || medication.isDeleted) return;
+    final blocked =
+        await (_database.select(_database.doseEvents)
+              ..where((row) {
+                var conflict = row.action.isIn(const ['taken', 'skipped']);
+                // Launch and background callbacks can carry the same snooze.
+                if (event.action == DoseAction.snoozed) {
+                  conflict =
+                      conflict |
+                      row.snoozeUntilUtcMs.isBiggerThanValue(utcMs(event.at));
+                }
+                return row.medicationId.equals(event.medicationId) &
+                    row.scheduledAtUtcMs.equals(utcMs(event.scheduledAt)) &
+                    conflict;
+              })
+              // Imported logs may hold more than one resolution per slot.
+              ..limit(1))
+            .getSingleOrNull();
+    if (blocked != null) return;
+    final quantity = medication.quantity;
+    final debit =
+        decrementQuantity &&
+        event.action == DoseAction.taken &&
+        quantity != null &&
+        quantity > 0;
+    await _insertEvent(event, inventoryDebited: debit);
+    if (debit) await _adjustQuantity(medication, -1, event.at);
+  }
+
+  /// A group and its stock adjustments must also be undone atomically.
+  @useResult
+  Future<Result<void, StorageFailure>> undoSlots({
+    required List<DoseSlot> slots,
     required DateTime now,
   }) {
-    return _write('dose.undo', () {
-      return _database.transaction(() async {
-        final resolved = (_database.select(_database.doseEvents)
-          ..where(
+    return _write(
+      'dose.undo',
+      () => _database.transaction(() async {
+        for (final slot in slots) {
+          final id = slot.medication.id;
+          final medication = await _medicationById(id);
+          if (medication == null || medication.isDeleted) continue;
+          final rows =
+              await (_database.delete(_database.doseEvents)..where(
+                    (row) =>
+                        row.medicationId.equals(id) &
+                        row.scheduledAtUtcMs.equals(utcMs(slot.scheduledAt)) &
+                        row.action.isIn(const ['taken', 'skipped']),
+                  ))
+                  .goAndReturn();
+          // Older databases did not track debits. Preserve their undo policy.
+          if (rows.any(
             (row) =>
-                row.medicationId.equals(medicationId) &
-                row.scheduledAtUtcMs.equals(utcMs(scheduledAt)) &
-                row.action.isIn(const ['taken', 'skipped']),
-          ));
-        final rows = await resolved.get();
-        if (rows.isEmpty) return;
-        await (_database.delete(
-          _database.doseEvents,
-        )..where((row) => row.id.isIn([for (final row in rows) row.id]))).go();
-        if (!rows.any((row) => row.action == DoseAction.taken.name)) return;
-        await _adjustQuantity(medicationId, 1, now);
-      });
-    });
+                row.action == DoseAction.taken.name &&
+                (row.inventoryDebited ?? true),
+          )) {
+            await _adjustQuantity(medication, 1, now);
+          }
+        }
+      }),
+    );
   }
+
+  Future<MedicationRow?> _medicationById(String id) => (_database.select(
+    _database.medications,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   @useResult
   Future<Result<void, StorageFailure>> addPills({
@@ -271,25 +358,24 @@ final class MamiroRepository {
     required DateTime now,
   }) {
     return _write('medication.restock', () {
-      return _database.transaction(
-        () => _adjustQuantity(medicationId, count, now),
-      );
+      return _database.transaction(() async {
+        final medication = await _medicationById(medicationId);
+        if (medication == null || medication.isDeleted) return;
+        await _adjustQuantity(medication, count, now);
+      });
     });
   }
 
   Future<void> _adjustQuantity(
-    String medicationId,
+    MedicationRow medication,
     int delta,
     DateTime now,
   ) async {
-    final medication = await (_database.select(
-      _database.medications,
-    )..where((row) => row.id.equals(medicationId))).getSingleOrNull();
-    final quantity = medication?.quantity;
-    if (medication == null || quantity == null) return;
+    final quantity = medication.quantity;
+    if (quantity == null) return;
     await (_database.update(
       _database.medications,
-    )..where((row) => row.id.equals(medicationId))).write(
+    )..where((row) => row.id.equals(medication.id))).write(
       MedicationsCompanion(
         quantity: Value(quantity + delta < 0 ? 0 : quantity + delta),
         updatedAtUtcMs: Value(utcMs(now)),
@@ -297,11 +383,15 @@ final class MamiroRepository {
     );
   }
 
+  /// Apply each change to the last committed preferences. Several gestures
+  /// can arrive before the settings stream emits its next snapshot.
   @useResult
-  Future<Result<void, StorageFailure>> updateSettings(AppSettings settings) {
+  Future<Result<void, StorageFailure>> updateSettings(
+    AppSettings Function(AppSettings current) change,
+  ) {
     return _write('settings.update', () {
       return _database.transaction(() async {
-        await _writeSettings(settings);
+        await _writeSettings(change(await _loadSettings()));
       });
     });
   }
@@ -310,7 +400,10 @@ final class MamiroRepository {
   Future<Result<void, StorageFailure>> restoreDemo(DateTime now) {
     return _write('cabinet.restore_demo', () {
       return _database.transaction(() async {
-        await _retireCabinet(now);
+        await _wipeCabinet();
+        await (_database.delete(
+          _database.metadata,
+        )..where((row) => row.key.equals(_onboardingKey))).go();
         for (final medication in demoCabinet()) {
           await _writeMedication(medication, now);
         }
@@ -319,10 +412,10 @@ final class MamiroRepository {
   }
 
   @useResult
-  Future<Result<void, StorageFailure>> clearAll(DateTime now) {
+  Future<Result<void, StorageFailure>> clearAll() {
     return _write('cabinet.clear', () {
       return _database.transaction(() async {
-        await _retireCabinet(now);
+        await _wipeCabinet();
         await _writeSettings(AppSettings.defaults);
       });
     });
@@ -364,10 +457,33 @@ final class MamiroRepository {
     }
   }
 
-  Future<List<Medication>> _loadMedications() async {
-    final medicationRows = await (_database.select(
-      _database.medications,
-    )..where((row) => row.isDeleted.equals(false))).get();
+  Future<List<Medication>> _loadMedications({DateTime? historySince}) async {
+    final archiveStart = historySince == null
+        ? null
+        : await (_database.select(_database.metadata)
+                ..where((row) => row.key.equals(_archiveStartKey)))
+              .getSingleOrNull();
+    final query = _database.select(_database.medications);
+    query.where((row) {
+      final active = row.isDeleted.equals(false);
+      if (historySince == null) return active;
+      // An old full reset left schedules behind, but removed every event.
+      // Never turn those forgotten schedules back into missed doses.
+      final logged = row.id.isInQuery(
+        _database.selectOnly(_database.doseEvents)
+          ..addColumns([_database.doseEvents.medicationId]),
+      );
+      final archived = archiveStart == null
+          ? logged
+          : logged |
+                row.deletedAtUtcMs.isBiggerOrEqualValue(
+                  int.parse(archiveStart.value),
+                );
+      return active |
+          (archived &
+              row.deletedAtUtcMs.isBiggerOrEqualValue(utcMs(historySince)));
+    });
+    final medicationRows = await query.get();
     final timeRows = await _database.select(_database.medicationTimes).get();
     final dayRows = await _database.select(_database.medicationDays).get();
     final timesByMedication = <String, List<int>>{};
@@ -380,11 +496,12 @@ final class MamiroRepository {
     }
     return [
       for (final row in medicationRows)
-        medicationFromRow(
-          row,
-          timesMinutes: [...?timesByMedication[row.id]]..sort(),
-          daysOfWeek: [...?daysByMedication[row.id]]..sort(),
-        ),
+        if (!row.isDeleted || timesByMedication.containsKey(row.id))
+          medicationFromRow(
+            row,
+            timesMinutes: [...?timesByMedication[row.id]]..sort(),
+            daysOfWeek: [...?daysByMedication[row.id]]..sort(),
+          ),
     ];
   }
 
@@ -401,31 +518,20 @@ final class MamiroRepository {
     );
   }
 
-  Future<void> _retireCabinet(DateTime now) async {
+  /// A full reset forgets every medication, including archived ones and
+  /// rows older versions only soft-deleted, so nothing can resurface in
+  /// history or be revived by a stale write.
+  Future<void> _wipeCabinet() async {
     await _database.delete(_database.doseEvents).go();
-    await _database
-        .update(_database.medications)
-        .write(
-          MedicationsCompanion(
-            isDeleted: const Value(true),
-            deletedAtUtcMs: Value(utcMs(now)),
-            updatedAtUtcMs: Value(utcMs(now)),
-          ),
-        );
+    await _database.delete(_database.medicationTimes).go();
+    await _database.delete(_database.medicationDays).go();
+    await _database.delete(_database.medications).go();
+    await (_database.delete(
+      _database.metadata,
+    )..where((row) => row.key.equals(_archiveStartKey))).go();
   }
 
-  Future<void> _replaceSnapshot(
-    Snapshot snapshot, {
-    required bool clearExisting,
-    DateTime? seededAt,
-  }) async {
-    if (clearExisting) {
-      await _database.delete(_database.doseEvents).go();
-      await _database.delete(_database.medicationDays).go();
-      await _database.delete(_database.medicationTimes).go();
-      await _database.delete(_database.medications).go();
-      await _database.delete(_database.settings).go();
-    }
+  Future<void> _importSnapshot(Snapshot snapshot, {DateTime? seededAt}) async {
     final importedAt =
         seededAt ??
         (snapshot.events.isEmpty
@@ -440,10 +546,11 @@ final class MamiroRepository {
     await _writeSettings(snapshot.settings);
   }
 
-  Future<void> _writeMedication(Medication medication, DateTime now) async {
-    final existing = await (_database.select(
-      _database.medications,
-    )..where((row) => row.id.equals(medication.id))).getSingleOrNull();
+  Future<void> _writeMedication(
+    Medication medication,
+    DateTime now, {
+    MedicationRow? existing,
+  }) async {
     final stamp = utcMs(now);
     await _database
         .into(_database.medications)
@@ -494,7 +601,7 @@ final class MamiroRepository {
     }
   }
 
-  Future<void> _insertEvent(DoseEvent event) {
+  Future<void> _insertEvent(DoseEvent event, {bool? inventoryDebited}) {
     return _database
         .into(_database.doseEvents)
         .insert(
@@ -505,6 +612,7 @@ final class MamiroRepository {
             scheduledAtUtcMs: utcMs(event.scheduledAt),
             occurredAtUtcMs: utcMs(event.at),
             action: event.action.name,
+            inventoryDebited: Value(inventoryDebited),
             snoozeUntilUtcMs: Value(
               event.snoozeUntil?.toUtc().millisecondsSinceEpoch,
             ),
@@ -553,6 +661,36 @@ final class MamiroRepository {
       );
       return const Err(StorageUnavailable());
     }
+  }
+
+  Stream<Result<OnboardingStage, StorageFailure>> watchOnboarding() {
+    return _watch(
+      readsFrom: {_database.metadata},
+      triggerSql: 'SELECT 1 AS onboarding_watch',
+      sqliteOp: 'onboarding.watch.sqlite',
+      formatOp: 'onboarding.watch.format',
+      load: () async {
+        final row = await (_database.select(
+          _database.metadata,
+        )..where((item) => item.key.equals(_onboardingKey))).getSingleOrNull();
+        // Existing installations and imported snapshots have no stage.
+        return OnboardingStage.values.firstWhere(
+          (stage) => stage.name == row?.value,
+          orElse: () => OnboardingStage.complete,
+        );
+      },
+    );
+  }
+
+  @useResult
+  Future<Result<void, StorageFailure>> setOnboardingStage(
+    OnboardingStage stage,
+  ) {
+    return _write('onboarding.update', () async {
+      await (_database.update(_database.metadata)
+            ..where((row) => row.key.equals(_onboardingKey)))
+          .write(MetadataCompanion(value: Value(stage.name)));
+    });
   }
 
   /// Whether the alarm permission explanation has already been shown.
