@@ -396,7 +396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String historyTaken(int taken, int total) {
-    return '$taken of $total doses taken';
+    return '$taken of $total taken';
   }
 
   @override
@@ -410,8 +410,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count clean days in a row',
-      one: '1 clean day in a row',
+      other: '$count-day streak',
+      one: '1-day streak',
     );
     return '$_temp0';
   }
@@ -714,4 +714,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String alarmGroupTitle(int count, String time) {
     return '$count doses at $time';
   }
+
+  @override
+  String historyRange(String month, int first, int last) {
+    return '$month $first – $last';
+  }
+
+  @override
+  String historyToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String historyTakenCount(int count) {
+    return '$count taken';
+  }
+
+  @override
+  String historySkippedCount(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String historyMissedCount(int count) {
+    return '$count missed';
+  }
+
+  @override
+  String get historyDayEmpty => 'No doses were scheduled.';
 }

@@ -37,6 +37,11 @@ bool sameMinute(DateTime a, DateTime b) {
       a.minute == b.minute;
 }
 
+bool _beforeStart(Medication medication, DateTime at) {
+  final start = medication.startsOn;
+  return start != null && at.isBefore(start) && !sameMinute(at, start);
+}
+
 bool runsOn(Medication medication, DateTime day) {
   final startsOn = medication.startsOn;
   if (startsOn != null && dateOnly(day).isBefore(dateOnly(startsOn))) {
@@ -137,8 +142,11 @@ List<DoseSlot> _slotsForDay({
         medication.id,
         scheduledAt,
       );
-      // Before a medication starts, only doses someone logged still count.
-      if (!scheduled && slotEvents.isEmpty) continue;
+      // A medication created this afternoon cannot miss this morning's dose.
+      if ((!scheduled || _beforeStart(medication, scheduledAt)) &&
+          slotEvents.isEmpty) {
+        continue;
+      }
       if (!scheduled && !_runsOnWeekday(medication, day)) continue;
       final snoozes = slotEvents.where(
         (event) => event.action == DoseAction.snoozed,
@@ -150,6 +158,14 @@ List<DoseSlot> _slotsForDay({
                 event.action == DoseAction.skipped,
           )
           .firstOrNull;
+      // Freeze the outcome at deletion. An unresolved reminder must not turn
+      // into a miss later. Explicit takes and skips remain in the log.
+      final retired = medication.retiredAt;
+      if (retired != null &&
+          resolution == null &&
+          scheduledAt.add(missAfter).isAfter(retired)) {
+        continue;
+      }
       slots.add(
         DoseSlot(
           medication: medication,
@@ -192,7 +208,7 @@ DateTime nextAlarmChange({
     }
   }
 
-  for (var dayOffset = 0; dayOffset <= 7; dayOffset++) {
+  for (var dayOffset = -1; dayOffset <= 7; dayOffset++) {
     final day = DateTime(now.year, now.month, now.day + dayOffset);
     for (final medication in medications) {
       if (!runsOn(medication, day)) continue;
@@ -203,6 +219,9 @@ DateTime nextAlarmChange({
           medication.id,
           scheduledAt,
         );
+        if (_beforeStart(medication, scheduledAt) && slotEvents.isEmpty) {
+          continue;
+        }
         final resolved = slotEvents.any(
           (event) =>
               event.action == DoseAction.taken ||
@@ -221,47 +240,25 @@ DateTime nextAlarmChange({
   return next;
 }
 
-Adherence adherenceForRange({
-  required List<Medication> medications,
-  required List<DoseEvent> events,
-  required DateTime from,
-  required DateTime to,
-  required DateTime now,
-}) {
+Adherence adherenceForSlots(Iterable<DoseSlot> slots) {
   var taken = 0;
   var skipped = 0;
   var missed = 0;
-  var day = dateOnly(from);
-  final last = dateOnly(to);
-  final eventsBySlot = indexEventsBySlot(events);
-  while (!day.isAfter(last)) {
-    for (final slot in _slotsForDay(
-      medications: medications,
-      eventsBySlot: eventsBySlot,
-      day: day,
-      now: now,
-    )) {
-      switch (slot.status) {
-        case SlotStatus.taken:
-          taken += 1;
-        case SlotStatus.skipped:
-          skipped += 1;
-        case SlotStatus.missed:
-          missed += 1;
-        case SlotStatus.later:
-        case SlotStatus.due:
-        case SlotStatus.snoozed:
-          break;
-      }
+  for (final slot in slots) {
+    switch (slot.status) {
+      case SlotStatus.taken:
+        taken += 1;
+      case SlotStatus.skipped:
+        skipped += 1;
+      case SlotStatus.missed:
+        missed += 1;
+      case SlotStatus.later:
+      case SlotStatus.due:
+      case SlotStatus.snoozed:
+        break;
     }
-    day = day.add(const Duration(days: 1));
   }
   return Adherence(taken: taken, skipped: skipped, missed: missed);
-}
-
-DateTime mondayOf(DateTime day) {
-  final d = dateOnly(day);
-  return d.subtract(Duration(days: d.weekday - 1));
 }
 
 int cleanStreak({
@@ -270,41 +267,25 @@ int cleanStreak({
   required DateTime now,
 }) {
   var streak = 0;
-  var day = dateOnly(now);
   final eventsBySlot = indexEventsBySlot(events);
   for (var i = 0; i < 365; i++) {
     final slots = _slotsForDay(
       medications: medications,
       eventsBySlot: eventsBySlot,
-      day: day,
+      day: DateTime(now.year, now.month, now.day - i),
       now: now,
     );
-    if (slots.isEmpty) {
-      day = day.subtract(const Duration(days: 1));
-      continue;
-    }
-    final failed = slots.any(
-      (slot) =>
-          slot.status == SlotStatus.skipped || slot.status == SlotStatus.missed,
-    );
-    if (failed) break;
-    final unresolved = slots.any(
-      (slot) =>
-          slot.status == SlotStatus.later ||
-          slot.status == SlotStatus.due ||
-          slot.status == SlotStatus.snoozed,
-    );
-    if (unresolved) {
-      if (day.year == now.year &&
-          day.month == now.month &&
-          day.day == now.day) {
-        day = day.subtract(const Duration(days: 1));
+    switch (markFor(slots)) {
+      case DayMark.empty:
         continue;
-      }
-      break;
+      case DayMark.pending:
+        if (i == 0) continue;
+        return streak;
+      case DayMark.mixed:
+        return streak;
+      case DayMark.complete:
+        streak += 1;
     }
-    streak += 1;
-    day = day.subtract(const Duration(days: 1));
   }
   return streak;
 }
@@ -334,7 +315,8 @@ List<DaySummary> lastSevenDays({
   final today = dateOnly(now);
   final eventsBySlot = indexEventsBySlot(events);
   return List.generate(7, (index) {
-    final day = today.subtract(Duration(days: 6 - index));
+    // Local calendar days can be 23 or 25 hours long.
+    final day = DateTime(today.year, today.month, today.day - 6 + index);
     final slots = _slotsForDay(
       medications: medications,
       eventsBySlot: eventsBySlot,

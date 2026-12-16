@@ -113,10 +113,10 @@
   "deleteBody": "{name} desaparecerá de Hoy y sus alarmas dejarán de sonar. El historial se conserva.",
   "delete": "Eliminar",
   "historyTitle": "Últimos 7 días",
-  "historyTaken": "{taken} de {total} tomas cumplidas",
+  "historyTaken": "{taken} de {total} {total, plural, =1{tomada} other{tomadas}}",
   "historyNoData": "Aún no hay tomas que contar.",
   "streakNone": "Aún sin racha",
-  "streakDays": "{count, plural, =1{1 día completo seguido} other{{count} días completos seguidos}}",
+  "streakDays": "{count, plural, =1{1 día de racha} other{{count} días de racha}}",
   "sectionDayByDay": "Día a día",
   "legendComplete": "Todo tomado",
   "legendMixed": "Sin tomar u omitidas",
@@ -199,5 +199,11 @@
   "primerNotNow": "Ahora no",
   "earlyTakeTitle": "{count, plural, =1{¿Tomar {name} ahora?} other{¿Tomar {count} tomas ahora?}}",
   "earlyTakeBody": "Está programada a las {time}.",
-  "alarmGroupTitle": "{count} tomas de las {time}"
+  "alarmGroupTitle": "{count} tomas de las {time}",
+  "historyRange": "{first} – {last} de {month}",
+  "historyToday": "Hoy, {date}",
+  "historyTakenCount": "{count, plural, =1{1 tomada} other{{count} tomadas}}",
+  "historySkippedCount": "{count, plural, =1{1 omitida} other{{count} omitidas}}",
+  "historyMissedCount": "{count} sin tomar",
+  "historyDayEmpty": "No había tomas programadas."
 }
