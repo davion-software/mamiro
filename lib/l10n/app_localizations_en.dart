@@ -167,7 +167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get restockField => 'Pills added';
+  String get restockField => 'Pills to add';
 
   @override
   String get restockConfirm => 'Add';
@@ -176,11 +176,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get emptyCabinetTitle => 'Your cabinet is empty.';
+  String get emptyCabinetTitle => 'Your first medication';
 
   @override
   String get emptyCabinetBody =>
-      'Add what you take and Mamiro will ring at each dose.';
+      'Add it to your cabinet and Mimo will remind you when it’s time.';
 
   @override
   String get addMedication => 'Add medication';
@@ -381,12 +381,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteMedication => 'Delete medication';
 
   @override
-  String get deleteTitle => 'Remove from the cabinet?';
+  String deleteTitle(String name) {
+    return 'Remove $name?';
+  }
 
   @override
-  String deleteBody(String name) {
-    return '$name will leave Today and its alarms will stop. Past history is kept.';
-  }
+  String get deleteBody =>
+      'It will leave Today and its alarms will stop. Your history will be kept.';
 
   @override
   String get delete => 'Delete';
@@ -742,4 +743,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDayEmpty => 'No doses were scheduled.';
+
+  @override
+  String cabinetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medications',
+      one: '1 medication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cabinetSearch => 'Search medications';
+
+  @override
+  String get cabinetNoMatches => 'No matching medications';
+
+  @override
+  String get cabinetAll => 'All medications';
+
+  @override
+  String get cabinetOthers => 'Other medications';
+
+  @override
+  String get cabinetStockOk => 'No refills needed';
+
+  @override
+  String get cabinetSortAscending => 'Sort A to Z';
+
+  @override
+  String get cabinetSortDescending => 'Sort Z to A';
+
+  @override
+  String get cabinetEdit => 'Edit';
+
+  @override
+  String get cabinetFrequency => 'Frequency';
+
+  @override
+  String get cabinetQuantity => 'Quantity';
+
+  @override
+  String get restockPositive => 'Enter a number greater than zero';
+
+  @override
+  String get medicationPreview => 'Preview';
+
+  @override
+  String get editorSchedule => 'Schedule';
+
+  @override
+  String get editorAppearance => 'Shape and color';
+
+  @override
+  String get editorColor => 'Color';
+
+  @override
+  String get editorExtras => 'Inventory and notes';
+
+  @override
+  String get editorOptional => 'Optional';
+
+  @override
+  String get editorApply => 'Apply';
+
+  @override
+  String get editorSelectDays => 'Choose days';
+
+  @override
+  String get editorAvailable => 'Pills on hand';
+
+  @override
+  String get editorThreshold => 'Refill at';
+
+  @override
+  String editorQuantity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pills',
+      one: '1 pill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorRefillAt(int count) {
+    return 'Refill at $count';
+  }
+
+  @override
+  String get editorSave => 'Save medication';
+
+  @override
+  String get restockTotal => 'New total';
+
+  @override
+  String addPills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count pills',
+      one: 'Add 1 pill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get increaseCount => 'Add one pill';
+
+  @override
+  String get decreaseCount => 'Subtract one pill';
+
+  @override
+  String get doseTime => 'Dose time';
 }

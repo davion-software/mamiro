@@ -18,26 +18,51 @@ final class ShapePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final value in PillShape.values)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ChoiceTile(
-                selected: shape == value,
-                onTap: () => onChanged(value),
-                child: Column(
-                  children: [
-                    PillGlyph(shape: value, color: color, size: 36),
-                    const SizedBox(height: 6),
-                    Text(context.formats.shape(value)),
-                  ],
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth <
+            MediaQuery.textScalerOf(context).scale(13) * 24;
+        final tiles = [
+          for (final value in PillShape.values)
+            ChoiceTile(
+              selected: shape == value,
+              onTap: () => onChanged(value),
+              child: Flex(
+                direction: stacked ? Axis.horizontal : Axis.vertical,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  PillGlyph(
+                    shape: value,
+                    color: color,
+                    size: stacked ? 42 : 55,
+                  ),
+                  Flexible(
+                    child: Text(
+                      context.formats.shape(value),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(fontSize: 13),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-      ],
+        ];
+        if (stacked) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: tiles,
+          );
+        }
+        return Row(
+          spacing: 8,
+          children: [for (final tile in tiles) Expanded(child: tile)],
+        );
+      },
     );
   }
 }
