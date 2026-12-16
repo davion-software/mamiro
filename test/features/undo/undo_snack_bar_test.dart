@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mamiro/app.dart';
+import 'package:mamiro/features/undo/undo_notice.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/snapshot.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
+import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
@@ -37,8 +39,11 @@ Future<MamiroRepository> pumpAt(
   addTearDown(database.close);
   final repository = MamiroRepository(database);
   expect(
-    await repository.initialize(now: DateTime(2026, 8, 20)),
-    isA<Ok<void, StorageFailure>>(),
+    await repository.initialize(
+      demo: demoCabinet(),
+      now: DateTime(2026, 8, 20),
+    ),
+    isA<Ok<bool, StorageFailure>>(),
   );
   if (failWrites) {
     await database.customStatement('''
@@ -283,14 +288,13 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Now (7:30\u202fPM)'));
     await frames(tester);
-    final event = (await read(tester, repository)).events.single;
+    final notice = ProviderScope.containerOf(
+      tester.element(find.byType(MamiroApp)),
+      listen: false,
+    ).read(undoNoticeProvider)!;
     expect(
       await tester.runAsync(
-        () => repository.undoSlot(
-          medicationId: event.medicationId,
-          scheduledAt: event.scheduledAt,
-          now: now,
-        ),
+        () => repository.undoSlots(slots: notice.slots, now: now),
       ),
       isA<Ok<void, StorageFailure>>(),
     );

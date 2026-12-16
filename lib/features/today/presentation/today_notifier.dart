@@ -256,9 +256,8 @@ final class TodayNotifier extends Notifier<AsyncValue<TodayState>> {
         .firstOrNull;
     if (slot == null) return;
     await _write(
-      (repository) => repository.undoSlot(
-        medicationId: slot.medication.id,
-        scheduledAt: slot.scheduledAt,
+      (repository) => repository.undoSlots(
+        slots: [slot],
         now: ref.read(clockProvider).now(),
       ),
     );

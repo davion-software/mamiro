@@ -45,6 +45,7 @@ final class Medication {
     this.quantity,
     this.refillThreshold,
     this.startsOn,
+    this.retiredAt,
   });
 
   final String id;
@@ -58,8 +59,11 @@ final class Medication {
   final int? quantity;
   final int? refillThreshold;
 
-  /// First day doses are expected. Days before it count only if logged.
+  /// First minute doses are expected. Earlier slots count only if logged.
   final DateTime? startsOn;
+
+  /// Populated only by the history query, never by the live cabinet.
+  final DateTime? retiredAt;
 
   bool get tracksPills => quantity != null;
 
@@ -94,6 +98,7 @@ final class Medication {
           ? null
           : (refillThreshold ?? this.refillThreshold),
       startsOn: startsOn,
+      retiredAt: retiredAt,
     );
   }
 

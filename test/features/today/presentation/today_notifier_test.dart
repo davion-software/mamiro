@@ -5,11 +5,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mamiro/core/app_settings.dart';
 import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
+import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/features/today/presentation/today_notifier.dart';
@@ -24,7 +24,10 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = MamiroRepository(database);
-    expect(await repository.initialize(), isA<Ok<void, StorageFailure>>());
+    expect(
+      await repository.initialize(demo: demoCabinet()),
+      isA<Ok<bool, StorageFailure>>(),
+    );
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
@@ -62,7 +65,10 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = MamiroRepository(database);
-    expect(await repository.initialize(), isA<Ok<void, StorageFailure>>());
+    expect(
+      await repository.initialize(demo: demoCabinet()),
+      isA<Ok<bool, StorageFailure>>(),
+    );
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
@@ -77,7 +83,7 @@ void main() {
 
     expect(
       await repository.updateSettings(
-        AppSettings.defaults.copyWith(sound: false),
+        (settings) => settings.copyWith(sound: false),
       ),
       isA<Ok<void, StorageFailure>>(),
     );
@@ -98,7 +104,10 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = MamiroRepository(database);
-    expect(await repository.initialize(), isA<Ok<void, StorageFailure>>());
+    expect(
+      await repository.initialize(demo: demoCabinet()),
+      isA<Ok<bool, StorageFailure>>(),
+    );
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
@@ -143,8 +152,11 @@ void main() {
     addTearDown(database.close);
     final repository = MamiroRepository(database);
     expect(
-      await repository.initialize(now: DateTime(2026, 8, 20)),
-      isA<Ok<void, StorageFailure>>(),
+      await repository.initialize(
+        demo: demoCabinet(),
+        now: DateTime(2026, 8, 20),
+      ),
+      isA<Ok<bool, StorageFailure>>(),
     );
     var nextId = 0;
     final container = ProviderContainer(
@@ -204,8 +216,11 @@ void main() {
     addTearDown(database.close);
     final repository = MamiroRepository(database);
     expect(
-      await repository.initialize(now: DateTime(2026, 8, 20)),
-      isA<Ok<void, StorageFailure>>(),
+      await repository.initialize(
+        demo: demoCabinet(),
+        now: DateTime(2026, 8, 20),
+      ),
+      isA<Ok<bool, StorageFailure>>(),
     );
     var nextId = 0;
     final container = ProviderContainer(

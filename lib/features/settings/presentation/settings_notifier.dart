@@ -120,68 +120,41 @@ final class SettingsNotifier extends Notifier<AsyncValue<SettingsState>> {
     );
   }
 
-  void restoreDemo() {
-    unawaited(
-      _restoreDemo().catchError(
-        unexpectedLogger('mamiro.settings', 'settings.intent'),
-      ),
-    );
-  }
+  void restoreDemo() => _write(
+    ref
+        .read(mamiroRepositoryProvider)
+        .restoreDemo(ref.read(clockProvider).now()),
+    notice: SettingsNotice.demoRestored,
+  );
 
-  void clearAll() {
-    unawaited(
-      _clearAll().catchError(
-        unexpectedLogger('mamiro.settings', 'settings.intent'),
-      ),
-    );
-  }
+  void clearAll() => _write(
+    ref.read(mamiroRepositoryProvider).clearAll(),
+    notice: SettingsNotice.cleared,
+  );
 
   void _update(AppSettings Function(AppSettings) change) {
-    final current = state.value?.settings;
-    if (current == null) return;
-    unawaited(
-      _persistSettings(change(current))
-          .catchError(unexpectedLogger('mamiro.settings', 'settings.intent')),
-    );
+    _write(ref.read(mamiroRepositoryProvider).updateSettings(change));
   }
 
-  Future<void> _persistSettings(AppSettings settings) async {
-    final result = await ref
-        .read(mamiroRepositoryProvider)
-        .updateSettings(settings);
-    if (!ref.mounted) return;
-    _applyWrite(result);
-  }
-
-  Future<void> _restoreDemo() async {
-    final result = await ref
-        .read(mamiroRepositoryProvider)
-        .restoreDemo(ref.read(clockProvider).now());
-    if (!ref.mounted) return;
-    _applyWrite(result, notice: SettingsNotice.demoRestored);
-  }
-
-  Future<void> _clearAll() async {
-    final result = await ref
-        .read(mamiroRepositoryProvider)
-        .clearAll(ref.read(clockProvider).now());
-    if (!ref.mounted) return;
-    _applyWrite(result, notice: SettingsNotice.cleared);
-  }
-
-  void _applyWrite(
-    Result<void, StorageFailure> result, {
+  void _write(
+    Future<Result<void, StorageFailure>> operation, {
     SettingsNotice? notice,
   }) {
-    switch (result) {
-      case Ok():
-        if (notice != null) {
-          ref.read(settingsFeedbackProvider.notifier).succeed(notice);
-        }
-      case Err(:final failure):
-        logFailure('mamiro.settings', failure);
-        ref.read(settingsFeedbackProvider.notifier).fail(failure);
-    }
+    unawaited(
+      operation
+          .then((result) {
+            if (!ref.mounted) return;
+            final feedback = ref.read(settingsFeedbackProvider.notifier);
+            switch (result) {
+              case Ok():
+                if (notice != null) feedback.succeed(notice);
+              case Err(:final failure):
+                logFailure('mamiro.settings', failure);
+                feedback.fail(failure);
+            }
+          })
+          .catchError(unexpectedLogger('mamiro.settings', 'settings.intent')),
+    );
   }
 }
 
