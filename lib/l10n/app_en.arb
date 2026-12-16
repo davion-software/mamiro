@@ -230,7 +230,7 @@
   },
   "delete": "Delete",
   "historyTitle": "Last 7 days",
-  "historyTaken": "{taken} of {total} doses taken",
+  "historyTaken": "{taken} of {total} taken",
   "@historyTaken": {
     "placeholders": {
       "taken": {
@@ -243,7 +243,7 @@
   },
   "historyNoData": "No doses to count yet.",
   "streakNone": "No streak yet",
-  "streakDays": "{count, plural, =1{1 clean day in a row} other{{count} clean days in a row}}",
+  "streakDays": "{count, plural, =1{1-day streak} other{{count}-day streak}}",
   "@streakDays": {
     "placeholders": {
       "count": {
@@ -451,5 +451,52 @@
         "type": "String"
       }
     }
-  }
+  },
+  "historyRange": "{month} {first} – {last}",
+  "@historyRange": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "historyToday": "Today, {date}",
+  "@historyToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTakenCount": "{count} taken",
+  "@historyTakenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historySkippedCount": "{count} skipped",
+  "@historySkippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMissedCount": "{count} missed",
+  "@historyMissedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDayEmpty": "No doses were scheduled."
 }

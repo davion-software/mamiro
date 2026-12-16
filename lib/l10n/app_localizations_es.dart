@@ -399,7 +399,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String historyTaken(int taken, int total) {
-    return '$taken de $total tomas cumplidas';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'tomadas',
+      one: 'tomada',
+    );
+    return '$taken de $total $_temp0';
   }
 
   @override
@@ -413,8 +419,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count días completos seguidos',
-      one: '1 día completo seguido',
+      other: '$count días de racha',
+      one: '1 día de racha',
     );
     return '$_temp0';
   }
@@ -720,4 +726,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String alarmGroupTitle(int count, String time) {
     return '$count tomas de las $time';
   }
+
+  @override
+  String historyRange(String month, int first, int last) {
+    return '$first – $last de $month';
+  }
+
+  @override
+  String historyToday(String date) {
+    return 'Hoy, $date';
+  }
+
+  @override
+  String historyTakenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tomadas',
+      one: '1 tomada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historySkippedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omitidas',
+      one: '1 omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyMissedCount(int count) {
+    return '$count sin tomar';
+  }
+
+  @override
+  String get historyDayEmpty => 'No había tomas programadas.';
 }
