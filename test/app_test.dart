@@ -93,7 +93,7 @@ void main() {
       alarmGateway: gateway,
     );
 
-    expect(find.text('Dose due · 1 of 3'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
     expect(gateway.dismissals, 1);
 
     await tester.pump(const Duration(seconds: 2));
@@ -129,12 +129,12 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Dose due · 1 of 3'), findsOneWidget);
-    expect(find.text('Take now'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
+    expect(find.text('I took Lisinopril'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(AlarmOverlay),
-        matching: find.text('Take all (3)'),
+        matching: find.text('Log all 3 doses'),
       ),
       findsOneWidget,
     );

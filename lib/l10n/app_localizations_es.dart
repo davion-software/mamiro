@@ -883,4 +883,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get doseTime => 'Hora de toma';
+
+  @override
+  String alarmTaken(String name) {
+    return 'Ya tomé $name';
+  }
+
+  @override
+  String alarmTime(String time) {
+    return 'Tomas de las $time';
+  }
+
+  @override
+  String alarmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alarmShow(int count) {
+    return 'Ver las $count';
+  }
+
+  @override
+  String alarmRecordGroup(int count) {
+    return 'Registrar las $count juntas';
+  }
+
+  @override
+  String alarmReview(int count) {
+    return '¿Ya tomaste las $count?';
+  }
+
+  @override
+  String get alarmReviewBody =>
+      'Se marcarán como tomadas solo estas medicinas.';
+
+  @override
+  String alarmConfirm(int count) {
+    return 'Confirmar las $count tomas';
+  }
+
+  @override
+  String get alarmBack => 'Volver';
+
+  @override
+  String get alarmChoose => 'Elige una medicina';
+
+  @override
+  String get alarmChooseHelp => 'Toca una ficha para verla en la alarma.';
+
+  @override
+  String get alarmCurrent => 'Actual';
+
+  @override
+  String get alarmReminder => 'Toma pospuesta';
+
+  @override
+  String alarmOriginal(String time) {
+    return 'Programada a las $time';
+  }
+
+  @override
+  String alarmDeferred(String name, String time) {
+    return '$name pospuesta hasta las $time';
+  }
+
+  @override
+  String get alarmTestStop => 'Finalizar prueba';
 }

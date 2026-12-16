@@ -1513,6 +1513,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose time'**
   String get doseTime;
+
+  /// No description provided for @alarmTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'I took {name}'**
+  String alarmTaken(String name);
+
+  /// No description provided for @alarmTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses at {time}'**
+  String alarmTime(String time);
+
+  /// No description provided for @alarmPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due now} other{{count} pending}}'**
+  String alarmPending(int count);
+
+  /// No description provided for @alarmShow.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String alarmShow(int count);
+
+  /// No description provided for @alarmRecordGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Log all {count} doses'**
+  String alarmRecordGroup(int count);
+
+  /// No description provided for @alarmReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you take all {count}?'**
+  String alarmReview(int count);
+
+  /// No description provided for @alarmReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these medications will be marked as taken.'**
+  String get alarmReviewBody;
+
+  /// No description provided for @alarmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {count} doses'**
+  String alarmConfirm(int count);
+
+  /// No description provided for @alarmBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get alarmBack;
+
+  /// No description provided for @alarmChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a medication'**
+  String get alarmChoose;
+
+  /// No description provided for @alarmChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a medication to see it on the alarm.'**
+  String get alarmChooseHelp;
+
+  /// No description provided for @alarmCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get alarmCurrent;
+
+  /// No description provided for @alarmReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed dose'**
+  String get alarmReminder;
+
+  /// No description provided for @alarmOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
+  String alarmOriginal(String time);
+
+  /// No description provided for @alarmDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} snoozed until {time}'**
+  String alarmDeferred(String name, String time);
+
+  /// No description provided for @alarmTestStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop test'**
+  String get alarmTestStop;
 }
 
 class _AppLocalizationsDelegate

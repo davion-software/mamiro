@@ -556,5 +556,87 @@
         "type": "String"
       }
     }
-  }
+  },
+  "alarmTaken": "I took {name}",
+  "@alarmTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTime": "Doses at {time}",
+  "@alarmTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmPending": "{count, plural, =1{1 due now} other{{count} pending}}",
+  "@alarmPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmShow": "See all {count}",
+  "@alarmShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmRecordGroup": "Log all {count} doses",
+  "@alarmRecordGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmReview": "Did you take all {count}?",
+  "@alarmReview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmReviewBody": "Only these medications will be marked as taken.",
+  "alarmConfirm": "Confirm {count} doses",
+  "@alarmConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmBack": "Back",
+  "alarmChoose": "Choose a medication",
+  "alarmChooseHelp": "Tap a medication to see it on the alarm.",
+  "alarmCurrent": "Current",
+  "alarmReminder": "Snoozed dose",
+  "alarmOriginal": "Scheduled for {time}",
+  "@alarmOriginal": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmDeferred": "{name} snoozed until {time}",
+  "@alarmDeferred": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTestStop": "Stop test"
 }
