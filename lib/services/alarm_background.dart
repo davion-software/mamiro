@@ -12,13 +12,20 @@ import 'package:mamiro/data/database_connection.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/alarm_sync.dart';
 import 'package:mamiro/services/local_alarm_gateway.dart';
+import 'package:mamiro/services/serial_queue.dart';
+
+// The plugin keeps this isolate alive for later actions. Two quick taps must
+// not interleave their reads, writes, and OS syncs.
+final _responses = SerialQueue('alarms.background');
 
 /// Entry point for Take, Snooze, and Skip chosen on an OS alarm while the
-/// app is closed. The plugin runs it in a fresh background isolate.
+/// app is closed. The plugin runs it in a background isolate, which it keeps
+/// for later actions.
 @pragma('vm:entry-point')
 void onAlarmBackgroundResponse(NotificationResponse notification) {
   unawaited(
-    _handle(notification)
+    _responses
+        .run(() => _handle(notification))
         .catchError(unexpectedLogger('mamiro.alarms', 'alarms.background')),
   );
 }
