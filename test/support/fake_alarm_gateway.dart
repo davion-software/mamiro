@@ -7,12 +7,20 @@ final class FakeAlarmGateway implements AlarmGateway {
     this.grantedAccess = const AlarmAccess(notifications: true),
   });
 
+  @override
+  Stream<void> testAlarmOpens = const Stream.empty();
+
   AlarmAccess grantedAccess;
   final applied = <(AlarmPlan, AppSettings)>[];
   int dismissals = 0;
+  final visibility = <bool>[];
+
+  @override
+  Future<void> setAlarmVisible(bool visible) async => visibility.add(visible);
   int notificationRequests = 0;
   int settingsOpened = 0;
   int exactTimingRequests = 0;
+  int fullScreenRequests = 0;
 
   @override
   Future<void> apply(AlarmPlan plan, AppSettings settings) async {
@@ -35,7 +43,7 @@ final class FakeAlarmGateway implements AlarmGateway {
   Future<void> requestExactTiming() async => exactTimingRequests += 1;
 
   @override
-  Future<void> requestFullScreen() async {}
+  Future<void> requestFullScreen() async => fullScreenRequests += 1;
 
   final scheduledTests = <DateTime>[];
 

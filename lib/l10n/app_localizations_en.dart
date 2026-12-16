@@ -709,4 +709,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String earlyTakeBody(String time) {
     return 'It\'s scheduled for $time.';
   }
+
+  @override
+  String alarmGroupTitle(int count, String time) {
+    return '$count doses at $time';
+  }
 }

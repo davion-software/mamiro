@@ -120,6 +120,11 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    ref.invalidate(alarmScheduleProvider);
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:

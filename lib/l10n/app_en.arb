@@ -440,5 +440,16 @@
         "type": "String"
       }
     }
+  },
+  "alarmGroupTitle": "{count} doses at {time}",
+  "@alarmGroupTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

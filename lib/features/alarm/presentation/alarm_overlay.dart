@@ -62,6 +62,14 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
   void _syncFeedback(AlarmState? alarm) {
     final alarmId = alarm?.slot.id;
     if (alarmId == _activeAlarmId) return;
+    if ((alarmId == null) != (_activeAlarmId == null)) {
+      unawaited(
+        ref
+            .read(alarmGatewayProvider)
+            .setAlarmVisible(alarmId != null)
+            .catchError(unexpectedLogger('mamiro.alarm', 'alarm.visibility')),
+      );
+    }
     _stopFeedback();
     if (alarmId == null) return;
     _activeAlarmId = alarmId;
