@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mamiro/data/app_database.dart';
 import 'package:mamiro/features/splash/presentation/mimo_splash.dart';
@@ -79,6 +80,25 @@ void main() {
     await tester.pump();
     expect(find.byType(MimoSplash), findsNothing);
     expect(find.byType(TextFormField), findsNothing);
+  });
+
+  testWidgets('The orbit splash restores dark system icons on the pale sky', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    await pumpMamiro(
+      tester,
+      settleLaunch: false,
+      at: DateTime(2026, 8, 26, 15),
+      demo: const [],
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.dark);
+    await tester.pump(const Duration(milliseconds: 500));
+    await pumpAppFrames(tester);
+    expect(find.byType(MimoSplash), findsNothing);
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.light);
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
   });
 
   testWidgets('A paused launch does not replay on resume', (tester) async {

@@ -14,6 +14,8 @@ final class WeekSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = state.days;
+    final text = Theme.of(context).textTheme;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 36;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -27,6 +29,7 @@ final class WeekSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CoralChip(
+                  multiline: true,
                   label: context.formats.historyRange(
                     days.first.day,
                     days.last.day,
@@ -35,7 +38,7 @@ final class WeekSummary extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   context.l10n.navHistory,
-                  style: Theme.of(context).textTheme.headlineLarge,
+                  style: largeText ? text.headlineMedium : text.headlineLarge,
                 ),
               ],
             ),

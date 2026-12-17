@@ -530,6 +530,12 @@ abstract class AppLocalizations {
   /// **'Test alarm'**
   String get alarmTestLabel;
 
+  /// No description provided for @alarmSampleDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample dose'**
+  String get alarmSampleDose;
+
   /// No description provided for @alarmOnTime.
   ///
   /// In en, this message translates to:
@@ -1148,6 +1154,12 @@ abstract class AppLocalizations {
   /// **'Notifications enabled'**
   String get notificationsActive;
 
+  /// No description provided for @notificationsActiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts on'**
+  String get notificationsActiveShort;
+
   /// No description provided for @enableNotifications.
   ///
   /// In en, this message translates to:
@@ -1189,6 +1201,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get accessNotifications;
+
+  /// No description provided for @iosNotificationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'In Settings, find Mamiro and turn on notifications.'**
+  String get iosNotificationHelp;
 
   /// No description provided for @accessNotificationsHelp.
   ///
@@ -1361,13 +1379,13 @@ abstract class AppLocalizations {
   /// No description provided for @clearTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear this device?'**
+  /// **'Delete Mamiro data?'**
   String get clearTitle;
 
   /// No description provided for @clearBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes every medication and log from this phone. It cannot be undone.'**
+  /// **'This permanently deletes all medications and their history in Mamiro on this device.'**
   String get clearBody;
 
   /// No description provided for @clearConfirm.

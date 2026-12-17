@@ -11,18 +11,22 @@ final class AlarmSpotlight extends StatelessWidget {
     required this.alarm,
     required this.compact,
     required this.reduceArt,
+    required this.largeText,
     super.key,
   });
   final AlarmState alarm;
   final bool compact;
   final bool reduceArt;
+  final bool largeText;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final colors = context.colors;
     final med = alarm.slot.medication;
-    final size = compact
+    final size = largeText
+        ? 76.0
+        : compact
         ? (alarm.grouped ? 108.0 : 148.0)
         : (alarm.grouped ? (reduceArt ? 130.0 : 174.0) : 232.0);
     return Padding(
@@ -46,10 +50,14 @@ final class AlarmSpotlight extends StatelessWidget {
           ),
           SizedBox(height: compact ? 6 : 16),
           Text(
-            med.name,
+            alarm.usesSample ? context.l10n.alarmSampleDose : med.name,
             textAlign: TextAlign.center,
             style: text.displayMedium?.copyWith(
-              fontSize: compact ? 29 : 37,
+              fontSize: largeText
+                  ? 20
+                  : compact
+                  ? 29
+                  : 37,
               letterSpacing: -1.1,
             ),
           ),
@@ -61,7 +69,7 @@ final class AlarmSpotlight extends StatelessWidget {
               style: text.titleLarge?.copyWith(fontSize: compact ? 19 : 23),
             ),
           ],
-          if (med.notes.isNotEmpty) ...[
+          if (!alarm.usesSample && med.notes.isNotEmpty) ...[
             SizedBox(height: compact ? 4 : 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

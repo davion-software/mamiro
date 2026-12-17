@@ -24,7 +24,7 @@ final class AlarmAccessCard extends ConsumerWidget {
     final (title, description, icon) = switch (access) {
       AlarmAccess(notifications: false) => (
         copy.enableNotifications,
-        copy.accessNotificationsHelp,
+        context.notificationHelp(copy.accessNotificationsHelp),
         Icons.notifications_off_outlined,
       ),
       AlarmAccess(exactTiming: false) => (
@@ -38,7 +38,9 @@ final class AlarmAccessCard extends ConsumerWidget {
         Icons.fullscreen_rounded,
       ),
       _ => (
-        copy.notificationsActive,
+        MediaQuery.textScalerOf(context).scale(14) > 32
+            ? copy.notificationsActiveShort
+            : copy.notificationsActive,
         copy.settingsIntro,
         Icons.notifications_active_outlined,
       ),

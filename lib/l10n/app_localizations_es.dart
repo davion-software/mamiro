@@ -286,6 +286,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmTestLabel => 'Alarma de prueba';
 
   @override
+  String get alarmSampleDose => 'Dosis de ejemplo';
+
+  @override
   String get alarmOnTime => 'Justo a tiempo';
 
   @override
@@ -670,6 +673,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificationsActive => 'Notificaciones activas';
 
   @override
+  String get notificationsActiveShort => 'Avisos activos';
+
+  @override
   String get enableNotifications => 'Activa los avisos';
 
   @override
@@ -689,6 +695,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accessNotifications => 'Notificaciones';
+
+  @override
+  String get iosNotificationHelp =>
+      'En Ajustes, busca Mamiro y activa las notificaciones.';
 
   @override
   String get accessNotificationsHelp =>
@@ -784,11 +794,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get restoreConfirm => 'Reemplazar';
 
   @override
-  String get clearTitle => '¿Borrar este dispositivo?';
+  String get clearTitle => '¿Borrar los datos de Mamiro?';
 
   @override
   String get clearBody =>
-      'Se eliminarán todos los medicamentos y registros de este teléfono. No se puede deshacer.';
+      'Se eliminarán todas las medicinas y su historial en Mamiro. Esta acción no se puede deshacer.';
 
   @override
   String get clearConfirm => 'Borrar todo';

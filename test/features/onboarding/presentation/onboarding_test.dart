@@ -106,6 +106,34 @@ void main() {
     },
   );
 
+  testWidgets(
+    'iOS explains how to find Mamiro if Settings opens on another page',
+    (tester) async {
+      const hint = 'En Ajustes, busca Mamiro y activa las notificaciones.';
+      final gateway = FakeAlarmGateway(grantedAccess: AlarmAccess.unknown);
+      await _start(tester, gateway);
+      await _tap(tester, 'Explorar Mamiro');
+      await _tap(tester, 'Añadir una medicina');
+      await _save(tester);
+      await _tap(tester, 'Permitir notificaciones');
+      expect(find.text(hint), findsOneWidget);
+      await _tap(tester, 'Activar avisos');
+      expect(gateway.settingsOpened, 1);
+      await _tap(tester, 'Ocultar primeros pasos');
+      expect(find.text(hint), findsOneWidget);
+      await tester.tap(find.byTooltip('Ajustes'));
+      await pumpAppFrames(tester);
+      expect(find.text(hint), findsOneWidget);
+      gateway.grantedAccess = const AlarmAccess(notifications: true);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpAppFrames(tester);
+      expect(find.text(hint), findsNothing);
+      expect(find.text('Notificaciones activas'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('Defer, retry or hide setup and keep access to the dose', (
     tester,
   ) async {

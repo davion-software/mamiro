@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mamiro/app.dart';
@@ -20,17 +20,12 @@ import 'package:mamiro/services/alarm_gateway.dart';
 import 'package:mamiro/services/alarm_sync.dart';
 import 'package:mamiro/services/app_providers.dart';
 import 'package:mamiro/services/local_alarm_gateway.dart';
+import 'package:mamiro/theme/widgets/sky_background.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ),
-  );
+  SystemChrome.setSystemUIOverlayStyle(SkyBackground.systemUiStyle);
 
   final database = AppDatabase(await openDatabaseConnection());
   final repository = MamiroRepository(database);

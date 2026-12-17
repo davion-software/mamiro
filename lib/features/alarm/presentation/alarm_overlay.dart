@@ -170,75 +170,135 @@ final class _AlarmPageState extends ConsumerState<_AlarmPage> {
     if (alarm == null) return const SizedBox.shrink();
     final actions = ref.read(alarmNotifierProvider.notifier);
     final undoVisible = ref.watch(undoNoticeProvider)?.inline == false;
-    final reserve = undoVisible
-        ? 52 + MediaQuery.textScalerOf(context).scale(16)
-        : 0.0;
     return Scaffold(
       body: SkyBackground(
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final available = (box.maxHeight - reserve).clamp(
-                0.0,
-                box.maxHeight,
-              );
-              final compact = available < 700;
-              final reminder = alarm.slot.snoozeUntil != null;
-              final l10n = context.l10n;
-              return SingleChildScrollView(
-                key: ValueKey(alarm.slot.id),
-                padding: EdgeInsets.only(bottom: reserve),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: available),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      20,
-                      compact ? 6 : 16,
-                      20,
-                      compact ? 6 : 12,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CoralChip(
-                          icon: reminder
-                              ? Icons.snooze_rounded
-                              : Icons.notifications_active_outlined,
-                          label: alarm.slot.isTest
-                              ? l10n.alarmTestLabel
-                              : reminder
-                              ? l10n.alarmReminder
-                              : l10n.alarmDoseDue,
-                        ),
-                        AlarmSpotlight(
-                          alarm: alarm,
-                          compact: compact,
-                          reduceArt: undoVisible,
-                        ),
-                        Column(
-                          children: [
-                            if (alarm.grouped)
-                              AlarmGroupStrip(
-                                alarm: alarm,
-                                actions: actions,
-                                compact: compact,
-                              ),
-                            AlarmActions(
-                              alarm: alarm,
-                              actions: actions,
-                              compact: compact,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+          child: _AlarmContent(
+            alarm: alarm,
+            actions: actions,
+            undoVisible: undoVisible,
           ),
         ),
       ),
+    );
+  }
+}
+
+final class _AlarmContent extends StatelessWidget {
+  const _AlarmContent({
+    required this.alarm,
+    required this.actions,
+    required this.undoVisible,
+  });
+
+  final AlarmState alarm;
+  final AlarmNotifier actions;
+  final bool undoVisible;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final reserve = undoVisible ? 52 + scaler.scale(16) : 0.0;
+    final largeText = scaler.scale(14) > 18;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final available = box.maxHeight - reserve;
+        final compact = available < 700 || largeText;
+        final controls = AlarmActions(
+          alarm: alarm,
+          actions: actions,
+          compact: compact,
+        );
+        // Keep Stop in reach even when the sample has long instructions.
+        // On very short windows let the entire page scroll instead.
+        final pinStop = alarm.slot.isTest && available >= 6 * scaler.scale(16);
+        final content = Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _AlarmLabel(alarm: alarm),
+            AlarmSpotlight(
+              alarm: alarm,
+              compact: compact,
+              reduceArt: undoVisible,
+              largeText: largeText,
+            ),
+            // A third child centers the spotlight between the label and Stop.
+            if (pinStop)
+              const SizedBox.shrink()
+            else
+              Column(
+                children: [
+                  if (alarm.grouped)
+                    AlarmGroupStrip(
+                      alarm: alarm,
+                      actions: actions,
+                      compact: compact,
+                    ),
+                  controls,
+                ],
+              ),
+          ],
+        );
+        return Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            20,
+            compact ? 6 : 16,
+            20,
+            reserve + (compact ? 6 : 12),
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: _AlarmViewport(
+                  key: ValueKey(alarm.slot.id),
+                  child: content,
+                ),
+              ),
+              if (pinStop) controls,
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+final class _AlarmViewport extends StatelessWidget {
+  const _AlarmViewport({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: viewport.maxHeight),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+final class _AlarmLabel extends StatelessWidget {
+  const _AlarmLabel({required this.alarm});
+  final AlarmState alarm;
+
+  @override
+  Widget build(BuildContext context) {
+    final reminder = alarm.slot.snoozeUntil != null;
+    final l10n = context.l10n;
+    return CoralChip(
+      multiline: true,
+      icon: reminder
+          ? Icons.snooze_rounded
+          : Icons.notifications_active_outlined,
+      label: alarm.slot.isTest
+          ? l10n.alarmTestLabel
+          : reminder
+          ? l10n.alarmReminder
+          : l10n.alarmDoseDue,
     );
   }
 }
