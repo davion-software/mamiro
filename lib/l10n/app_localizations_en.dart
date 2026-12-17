@@ -470,7 +470,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsIntro =>
-      'Alarms ring at dose time, even when Mamiro is closed.';
+      'Mamiro can alert you even when the app is closed.';
 
   @override
   String get sectionAccess => 'Alarm access';
@@ -479,7 +479,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessNotifications => 'Notifications';
 
   @override
-  String get accessNotificationsHelp => 'Needed to ring while closed';
+  String get accessNotificationsHelp => 'Get alarms when the app is closed.';
 
   @override
   String get accessExact => 'Exact timing';
@@ -491,8 +491,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessFullScreen => 'Full-screen alarms';
 
   @override
-  String get accessFullScreenHelp =>
-      'Show over the lock screen. Android can\'t report this, so check it in system settings.';
+  String get accessFullScreenHelp => 'Show alarms over the lock screen';
 
   @override
   String get allow => 'Allow';
@@ -519,13 +518,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibrationHelp => 'Vibrate with the alarm';
 
   @override
-  String get banners => 'Due-now strip';
+  String get banners => 'Pending doses';
 
   @override
-  String get bannersHelp => 'Show waiting doses at the top of Today';
+  String get bannersHelp => 'On the Today screen';
 
   @override
-  String get sectionSnooze => 'Snooze length';
+  String get sectionSnooze => 'Snooze alarm';
 
   @override
   String minutesShort(int minutes) {
@@ -533,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sectionTest => 'Try it';
+  String get sectionTest => 'Test';
 
   @override
   String get testNow => 'Test alarm now';
@@ -542,7 +541,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testClosed => 'Test with the app closed';
 
   @override
-  String get testClosedHelp => 'Rings in 10 seconds. Close Mamiro to check it.';
+  String get testClosedHelp =>
+      'Close Mamiro within 10 seconds to test the alarm with the app closed.';
 
   @override
   String testScheduled(String time) {
@@ -859,4 +859,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseTime => 'Dose time';
+
+  @override
+  String alarmTaken(String name) {
+    return 'I took $name';
+  }
+
+  @override
+  String alarmTime(String time) {
+    return 'Doses at $time';
+  }
+
+  @override
+  String alarmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 due now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alarmShow(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String alarmRecordGroup(int count) {
+    return 'Log all $count doses';
+  }
+
+  @override
+  String alarmReview(int count) {
+    return 'Did you take all $count?';
+  }
+
+  @override
+  String get alarmReviewBody =>
+      'Only these medications will be marked as taken.';
+
+  @override
+  String alarmConfirm(int count) {
+    return 'Confirm $count doses';
+  }
+
+  @override
+  String get alarmBack => 'Back';
+
+  @override
+  String get alarmChoose => 'Choose a medication';
+
+  @override
+  String get alarmChooseHelp => 'Tap a medication to see it on the alarm.';
+
+  @override
+  String get alarmCurrent => 'Current';
+
+  @override
+  String get alarmReminder => 'Snoozed dose';
+
+  @override
+  String alarmOriginal(String time) {
+    return 'Scheduled for $time';
+  }
+
+  @override
+  String alarmDeferred(String name, String time) {
+    return '$name snoozed until $time';
+  }
+
+  @override
+  String get alarmTestStop => 'Stop test';
+
+  @override
+  String get settingsDevice => 'On this device';
+
+  @override
+  String get notificationsActive => 'Notifications enabled';
+
+  @override
+  String get enableNotifications => 'Enable notifications';
+
+  @override
+  String get reviewAccess => 'Review';
+
+  @override
+  String get themePickerTitle => 'Mamiro theme';
+
+  @override
+  String get accessBannerFullScreen => 'Alarms won’t open in full screen';
+
+  @override
+  String get restoreTitle => 'Replace your medications and history?';
+
+  @override
+  String get restoreBody =>
+      'The demo replaces your medications with examples and deletes your dose history. This cannot be undone.';
+
+  @override
+  String get restoreConfirm => 'Replace';
 }

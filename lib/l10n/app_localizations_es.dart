@@ -479,8 +479,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTitle => 'Ajustes';
 
   @override
-  String get settingsIntro =>
-      'Las alarmas suenan a la hora de cada toma, aunque Mamiro esté cerrada.';
+  String get settingsIntro => 'Mamiro puede avisarte con la app cerrada.';
 
   @override
   String get sectionAccess => 'Permisos de alarma';
@@ -490,7 +489,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accessNotificationsHelp =>
-      'Necesarias para sonar con la app cerrada';
+      'Para recibir alarmas con la app cerrada.';
 
   @override
   String get accessExact => 'Hora exacta';
@@ -503,7 +502,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accessFullScreenHelp =>
-      'Aparecen sobre la pantalla de bloqueo. Android no permite consultarlo: compruébalo en los ajustes del sistema.';
+      'Mostrar las alarmas sobre la pantalla de bloqueo';
 
   @override
   String get allow => 'Permitir';
@@ -533,10 +532,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get banners => 'Aviso de pendientes';
 
   @override
-  String get bannersHelp => 'Muestra las tomas pendientes arriba en Hoy';
+  String get bannersHelp => 'En la pantalla Hoy';
 
   @override
-  String get sectionSnooze => 'Duración del aplazamiento';
+  String get sectionSnooze => 'Posponer alarma';
 
   @override
   String minutesShort(int minutes) {
@@ -554,7 +553,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testClosedHelp =>
-      'Sonará en 10 segundos. Cierra Mamiro para comprobarlo.';
+      'Para probar con la app cerrada, cierra Mamiro antes de que pasen 10 segundos.';
 
   @override
   String testScheduled(String time) {
@@ -883,4 +882,106 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get doseTime => 'Hora de toma';
+
+  @override
+  String alarmTaken(String name) {
+    return 'Ya tomé $name';
+  }
+
+  @override
+  String alarmTime(String time) {
+    return 'Tomas de las $time';
+  }
+
+  @override
+  String alarmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alarmShow(int count) {
+    return 'Ver las $count';
+  }
+
+  @override
+  String alarmRecordGroup(int count) {
+    return 'Registrar las $count juntas';
+  }
+
+  @override
+  String alarmReview(int count) {
+    return '¿Ya tomaste las $count?';
+  }
+
+  @override
+  String get alarmReviewBody =>
+      'Se marcarán como tomadas solo estas medicinas.';
+
+  @override
+  String alarmConfirm(int count) {
+    return 'Confirmar las $count tomas';
+  }
+
+  @override
+  String get alarmBack => 'Volver';
+
+  @override
+  String get alarmChoose => 'Elige una medicina';
+
+  @override
+  String get alarmChooseHelp => 'Toca una ficha para verla en la alarma.';
+
+  @override
+  String get alarmCurrent => 'Actual';
+
+  @override
+  String get alarmReminder => 'Toma pospuesta';
+
+  @override
+  String alarmOriginal(String time) {
+    return 'Programada a las $time';
+  }
+
+  @override
+  String alarmDeferred(String name, String time) {
+    return '$name pospuesta hasta las $time';
+  }
+
+  @override
+  String get alarmTestStop => 'Finalizar prueba';
+
+  @override
+  String get settingsDevice => 'En este dispositivo';
+
+  @override
+  String get notificationsActive => 'Notificaciones activas';
+
+  @override
+  String get enableNotifications => 'Activa los avisos';
+
+  @override
+  String get reviewAccess => 'Revisar';
+
+  @override
+  String get themePickerTitle => 'Tema de Mamiro';
+
+  @override
+  String get accessBannerFullScreen =>
+      'Las alarmas no se abrirán a pantalla completa';
+
+  @override
+  String get restoreTitle => '¿Reemplazar tus medicinas y tu historial?';
+
+  @override
+  String get restoreBody =>
+      'El botiquín de ejemplo sustituirá tus medicinas y borrará tu historial de tomas. No se puede deshacer.';
+
+  @override
+  String get restoreConfirm => 'Reemplazar';
 }

@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Alarms ring at dose time, even when Mamiro is closed.'**
+  /// **'Mamiro can alert you even when the app is closed.'**
   String get settingsIntro;
 
   /// No description provided for @sectionAccess.
@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessNotificationsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Needed to ring while closed'**
+  /// **'Get alarms when the app is closed.'**
   String get accessNotificationsHelp;
 
   /// No description provided for @accessExact.
@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessFullScreenHelp.
   ///
   /// In en, this message translates to:
-  /// **'Show over the lock screen. Android can\'t report this, so check it in system settings.'**
+  /// **'Show alarms over the lock screen'**
   String get accessFullScreenHelp;
 
   /// No description provided for @allow.
@@ -989,19 +989,19 @@ abstract class AppLocalizations {
   /// No description provided for @banners.
   ///
   /// In en, this message translates to:
-  /// **'Due-now strip'**
+  /// **'Pending doses'**
   String get banners;
 
   /// No description provided for @bannersHelp.
   ///
   /// In en, this message translates to:
-  /// **'Show waiting doses at the top of Today'**
+  /// **'On the Today screen'**
   String get bannersHelp;
 
   /// No description provided for @sectionSnooze.
   ///
   /// In en, this message translates to:
-  /// **'Snooze length'**
+  /// **'Snooze alarm'**
   String get sectionSnooze;
 
   /// No description provided for @minutesShort.
@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionTest.
   ///
   /// In en, this message translates to:
-  /// **'Try it'**
+  /// **'Test'**
   String get sectionTest;
 
   /// No description provided for @testNow.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @testClosedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Rings in 10 seconds. Close Mamiro to check it.'**
+  /// **'Close Mamiro within 10 seconds to test the alarm with the app closed.'**
   String get testClosedHelp;
 
   /// No description provided for @testScheduled.
@@ -1513,6 +1513,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose time'**
   String get doseTime;
+
+  /// No description provided for @alarmTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'I took {name}'**
+  String alarmTaken(String name);
+
+  /// No description provided for @alarmTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses at {time}'**
+  String alarmTime(String time);
+
+  /// No description provided for @alarmPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due now} other{{count} pending}}'**
+  String alarmPending(int count);
+
+  /// No description provided for @alarmShow.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String alarmShow(int count);
+
+  /// No description provided for @alarmRecordGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Log all {count} doses'**
+  String alarmRecordGroup(int count);
+
+  /// No description provided for @alarmReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you take all {count}?'**
+  String alarmReview(int count);
+
+  /// No description provided for @alarmReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these medications will be marked as taken.'**
+  String get alarmReviewBody;
+
+  /// No description provided for @alarmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {count} doses'**
+  String alarmConfirm(int count);
+
+  /// No description provided for @alarmBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get alarmBack;
+
+  /// No description provided for @alarmChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a medication'**
+  String get alarmChoose;
+
+  /// No description provided for @alarmChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a medication to see it on the alarm.'**
+  String get alarmChooseHelp;
+
+  /// No description provided for @alarmCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get alarmCurrent;
+
+  /// No description provided for @alarmReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed dose'**
+  String get alarmReminder;
+
+  /// No description provided for @alarmOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
+  String alarmOriginal(String time);
+
+  /// No description provided for @alarmDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} snoozed until {time}'**
+  String alarmDeferred(String name, String time);
+
+  /// No description provided for @alarmTestStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop test'**
+  String get alarmTestStop;
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get settingsDevice;
+
+  /// No description provided for @notificationsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsActive;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @reviewAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewAccess;
+
+  /// No description provided for @themePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mamiro theme'**
+  String get themePickerTitle;
+
+  /// No description provided for @accessBannerFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms won’t open in full screen'**
+  String get accessBannerFullScreen;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your medications and history?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo replaces your medications with examples and deletes your dose history. This cannot be undone.'**
+  String get restoreBody;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get restoreConfirm;
 }
 
 class _AppLocalizationsDelegate

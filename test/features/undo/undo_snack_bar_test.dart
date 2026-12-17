@@ -160,7 +160,7 @@ void main() {
     await tester.tap(undoAction());
     await frames(tester);
     expect((await read(tester, repository)).events, isEmpty);
-    expect(find.text('Dose due · 1 of 3'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
   });
 
   for (final alarm in [false, true]) {
@@ -175,9 +175,14 @@ void main() {
         );
         final before = await read(tester, repository);
 
-        await tester.tap(find.text('Tomar todas (3)').last);
+        await tester.tap(
+          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar todas (3)').last,
+        );
         await frames(tester);
-        if (!alarm) {
+        if (alarm) {
+          await tester.tap(find.text('Confirmar las 3 tomas'));
+          await frames(tester);
+        } else {
           await tester.tap(find.text('Ahora (19:30)'));
           await frames(tester);
         }
@@ -198,7 +203,10 @@ void main() {
         for (final medication in before.medications) {
           expect(quantityOf(after, medication.id), medication.quantity);
         }
-        expect(find.text('Tomar todas (3)'), findsWidgets);
+        expect(
+          find.text(alarm ? 'Registrar las 3 juntas' : 'Tomar todas (3)'),
+          findsWidgets,
+        );
       },
     );
   }
@@ -233,7 +241,7 @@ void main() {
       'demo-lisinopril',
     );
 
-    await tester.tap(find.text('Take now'));
+    await tester.tap(find.text('I took Lisinopril'));
     await frames(tester);
     expect(find.text('Taken: Lisinopril'), findsWidgets);
     expect((await read(tester, repository)).events, hasLength(1));
@@ -243,7 +251,7 @@ void main() {
     final after = await read(tester, repository);
     expect(after.events, isEmpty);
     expect(quantityOf(after, 'demo-lisinopril'), before);
-    expect(find.text('Dose due · 1 of 3'), findsOneWidget);
+    expect(find.text('3 pending'), findsOneWidget);
   });
 
   for (final alarm in [false, true]) {

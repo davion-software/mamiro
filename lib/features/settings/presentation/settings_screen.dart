@@ -2,14 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/core/app_log.dart';
+import 'package:mamiro/core/theme_choice.dart';
 import 'package:mamiro/features/settings/presentation/settings_notifier.dart';
+import 'package:mamiro/features/settings/presentation/widgets/alarm_access_card.dart';
+import 'package:mamiro/features/settings/presentation/widgets/alarm_preferences.dart';
+import 'package:mamiro/features/settings/presentation/widgets/settings_sheet.dart';
 import 'package:mamiro/features/settings/presentation/widgets/theme_picker.dart';
 import 'package:mamiro/l10n/l10n.dart';
-import 'package:mamiro/services/alarm_gateway.dart';
-import 'package:mamiro/theme/palette.dart';
+import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/theme/widgets/async_page.dart';
+import 'package:mamiro/theme/widgets/coral_chip.dart';
+import 'package:mamiro/theme/widgets/mamiro_sheet.dart';
 import 'package:mamiro/theme/widgets/paper_card.dart';
 import 'package:mamiro/theme/widgets/storage_banner.dart';
 
@@ -61,157 +65,82 @@ final class _SettingsContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
     final settings = state.settings;
+    // Reclaim the decorative columns when labels would break mid-word.
+    final showIcons =
+        MediaQuery.sizeOf(context).width >=
+        MediaQuery.textScalerOf(context).scale(16) * 19;
     final notifier = ref.read(settingsNotifierProvider.notifier);
-    return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 120),
-      children: [
-        Text(l10n.settingsTitle, style: textTheme.headlineLarge),
-        const SizedBox(height: 8),
-        Text(l10n.settingsIntro, style: textTheme.bodyMedium),
-        if (state.failure case final failure?) ...[
+
+    return SafeArea(
+      top: false,
+      child: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
+        children: [
+          _SettingsHeader(notifier: notifier, showIcons: showIcons),
+          if (state.failure case final failure?) ...[
+            const SizedBox(height: 16),
+            StorageBanner(failure: failure),
+          ],
+          const SizedBox(height: 18),
+          const AlarmAccessCard(),
           const SizedBox(height: 16),
-          StorageBanner(failure: failure),
-        ],
-        const SizedBox(height: 20),
-        SectionLabel(l10n.sectionAccess),
-        const _AlarmAccessCard(),
-        const SizedBox(height: 20),
-        SectionLabel(l10n.sectionAlarm),
-        PaperCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Column(
-            children: [
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.sound),
-                subtitle: Text(l10n.soundHelp),
-                value: settings.sound,
-                onChanged: notifier.setSound,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.vibration),
-                subtitle: Text(l10n.vibrationHelp),
-                value: settings.vibration,
-                onChanged: notifier.setVibration,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.banners),
-                subtitle: Text(l10n.bannersHelp),
-                value: settings.banners,
-                onChanged: notifier.setBanners,
-              ),
-            ],
+          AlarmPreferences(
+            settings: settings,
+            notifier: notifier,
+            showIcons: showIcons,
           ),
-        ),
-        const SizedBox(height: 20),
-        SectionLabel(l10n.sectionTheme),
-        ThemePicker(selected: settings.theme, onChanged: notifier.setTheme),
-        const SizedBox(height: 20),
-        SectionLabel(l10n.sectionSnooze),
-        PaperCard(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              for (final minutes in [5, 10, 15])
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: ChoiceChip(
-                      // The checkmark squeezed the label in a third of a row.
-                      showCheckmark: false,
-                      label: SizedBox(
-                        width: double.infinity,
-                        child: Text(
-                          l10n.minutesShort(minutes),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      selected: settings.snoozeMinutes == minutes,
-                      selectedColor: context.colors.primary,
-                      labelStyle: TextStyle(
-                        fontFamily: MamiroPalette.fontFamily,
-                        fontWeight: FontWeight.w600,
-                        color: settings.snoozeMinutes == minutes
-                            ? context.colors.surface
-                            : context.colors.ink,
-                      ),
-                      onSelected: (selected) {
-                        if (!selected) return;
-                        notifier.setSnoozeMinutes(minutes);
-                      },
-                    ),
-                  ),
+          const SizedBox(height: 16),
+          _MoreSettings(
+            theme: settings.theme,
+            showIcons: showIcons,
+            onTheme: () => showMamiroSheet<ThemeChoice>(
+              context,
+              title: l10n.themePickerTitle,
+              child: ThemePicker(selected: settings.theme),
+              onSelected: notifier.setTheme,
+            ),
+            onAdvanced: () => showMamiroSheet<AdvancedAction>(
+              context,
+              title: l10n.sectionAdvanced,
+              child: const AdvancedOptions(),
+              onSelected: (action) => unawaited(
+                _confirm(context, ref, action).catchError(
+                  unexpectedLogger('mamiro.settings', 'settings.confirm'),
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        SectionLabel(l10n.sectionTest),
-        FilledButton(
-          onPressed: notifier.startTestAlarm,
-          child: Text(l10n.testNow),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: notifier.scheduleClosedAppTest,
-          child: Text(l10n.testClosed),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.testClosedHelp,
-          textAlign: TextAlign.center,
-          style: textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 20),
-        PaperCard(
-          padding: EdgeInsets.zero,
-          child: Theme(
-            // Drop the expansion tile's own divider lines.
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              title: Text(l10n.sectionAdvanced, style: textTheme.titleMedium),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              children: [
-                OutlinedButton(
-                  onPressed: notifier.restoreDemo,
-                  child: Text(l10n.restoreDemo),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => _startConfirmClear(context, ref),
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.colors.danger,
-                  ),
-                  child: Text(l10n.clearAll),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ],
-    );
-  }
-
-  void _startConfirmClear(BuildContext context, WidgetRef ref) {
-    unawaited(
-      _confirmClear(context, ref).catchError(
-        unexpectedLogger('mamiro.settings', 'settings.confirm_clear'),
+        ],
       ),
     );
   }
 
-  Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirm(
+    BuildContext context,
+    WidgetRef ref,
+    AdvancedAction action,
+  ) async {
     final l10n = context.l10n;
+    final (title, message, confirm) = switch (action) {
+      AdvancedAction.restore => (
+        l10n.restoreTitle,
+        l10n.restoreBody,
+        l10n.restoreConfirm,
+      ),
+      AdvancedAction.clear => (
+        l10n.clearTitle,
+        l10n.clearBody,
+        l10n.clearConfirm,
+      ),
+    };
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(l10n.clearTitle),
-          content: Text(l10n.clearBody),
+          title: Text(title),
+          content: Text(message),
+          scrollable: true,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -222,84 +151,134 @@ final class _SettingsContent extends ConsumerWidget {
               style: TextButton.styleFrom(
                 foregroundColor: context.colors.danger,
               ),
-              child: Text(l10n.clearConfirm),
+              child: Text(confirm),
             ),
           ],
         );
       },
     );
     if (ok != true || !context.mounted) return;
-    ref.read(settingsNotifierProvider.notifier).clearAll();
+    final notifier = ref.read(settingsNotifierProvider.notifier);
+    switch (action) {
+      case AdvancedAction.restore:
+        notifier.restoreDemo();
+      case AdvancedAction.clear:
+        notifier.clearAll();
+    }
   }
 }
 
-final class _AlarmAccessCard extends ConsumerWidget {
-  const _AlarmAccessCard();
+final class _SettingsHeader extends StatelessWidget {
+  const _SettingsHeader({required this.notifier, required this.showIcons});
+
+  final bool showIcons;
+  final SettingsNotifier notifier;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-    final access = ref.watch(alarmAccessProvider).value ?? AlarmAccess.unknown;
-    final notifier = ref.read(settingsNotifierProvider.notifier);
-    return PaperCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(
-        children: [
-          _AccessTile(
-            title: l10n.accessNotifications,
-            subtitle: l10n.accessNotificationsHelp,
-            granted: access.notifications,
-            onAllow: notifier.openNotificationSettings,
-          ),
-          if (access.exactTiming case final exact?)
-            _AccessTile(
-              title: l10n.accessExact,
-              subtitle: l10n.accessExactHelp,
-              granted: exact,
-              onAllow: notifier.requestExactTiming,
-            ),
-          if (access.fullScreen != null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.accessFullScreen),
-              subtitle: Text(l10n.accessFullScreenHelp),
-              trailing: TextButton(
-                onPressed: notifier.requestFullScreen,
-                child: Text(l10n.open),
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      runSpacing: 10,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showIcons) ...[
+              CoralChip(
+                label: l10n.settingsDevice,
+                icon: Icons.phone_iphone_rounded,
               ),
-            ),
-        ],
-      ),
+              const SizedBox(height: 8),
+            ],
+            Text(l10n.settingsTitle, style: textTheme.headlineLarge),
+          ],
+        ),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            textStyle: textTheme.labelLarge,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          ),
+          icon: const Icon(Icons.alarm_rounded, size: 20),
+          label: Text(l10n.sectionTest),
+          onPressed: () => showMamiroSheet<AlarmTest>(
+            context,
+            title: l10n.alarmTestLabel,
+            child: const AlarmTestOptions(),
+            onSelected: (test) {
+              switch (test) {
+                case AlarmTest.now:
+                  notifier.startTestAlarm();
+                case AlarmTest.closed:
+                  notifier.scheduleClosedAppTest();
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }
 
-final class _AccessTile extends StatelessWidget {
-  const _AccessTile({
-    required this.title,
-    required this.subtitle,
-    required this.granted,
-    required this.onAllow,
+final class _MoreSettings extends StatelessWidget {
+  const _MoreSettings({
+    required this.theme,
+    required this.showIcons,
+    required this.onTheme,
+    required this.onAdvanced,
   });
 
-  final String title;
-  final String subtitle;
-  final bool granted;
-  final VoidCallback onAllow;
+  final ThemeChoice theme;
+  final bool showIcons;
+  final VoidCallback onTheme;
+  final VoidCallback onAdvanced;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: granted
-          ? Icon(
-              Icons.check_circle,
-              color: context.colors.success,
-              semanticLabel: context.l10n.allowed,
-            )
-          : TextButton(onPressed: onAllow, child: Text(context.l10n.allow)),
+    final colors = context.colors;
+    final text = Theme.of(context).textTheme;
+    final chevron = Icon(Icons.chevron_right_rounded, color: colors.inkSoft);
+    return PaperCard(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Column(
+        children: [
+          ListTile(
+            leading: showIcons
+                ? const SettingsIcon(Icons.palette_outlined)
+                : null,
+            title: Text(context.l10n.sectionTheme, style: text.titleMedium),
+            subtitle: Text(
+              context.formats.theme(theme),
+              style: text.bodySmall?.copyWith(fontSize: 13),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 7,
+              children: [
+                if (showIcons) ThemeSwatch(choice: theme),
+                chevron,
+              ],
+            ),
+            onTap: onTheme,
+          ),
+          Divider(
+            height: 1,
+            indent: showIcons ? 66 : 16,
+            endIndent: 16,
+            color: colors.line,
+          ),
+          ListTile(
+            leading: showIcons ? const SettingsIcon(Icons.tune_rounded) : null,
+            title: Text(context.l10n.sectionAdvanced, style: text.titleMedium),
+            trailing: chevron,
+            onTap: onAdvanced,
+          ),
+        ],
+      ),
     );
   }
 }
