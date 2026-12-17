@@ -1405,6 +1405,353 @@ class MedicationDaysCompanion extends UpdateCompanion<MedicationDayRow> {
   }
 }
 
+class $ScheduleChangesTable extends ScheduleChanges
+    with TableInfo<$ScheduleChangesTable, ScheduleChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScheduleChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _medicationIdMeta = const VerificationMeta(
+    'medicationId',
+  );
+  @override
+  late final GeneratedColumn<String> medicationId = GeneratedColumn<String>(
+    'medication_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES medications (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _changedAtUtcMsMeta = const VerificationMeta(
+    'changedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> changedAtUtcMs = GeneratedColumn<int>(
+    'changed_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  @override
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousWeekdaysMeta = const VerificationMeta(
+    'previousWeekdays',
+  );
+  @override
+  late final GeneratedColumn<int> previousWeekdays = GeneratedColumn<int>(
+    'previous_weekdays',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    medicationId,
+    changedAtUtcMs,
+    minutes,
+    previousWeekdays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'schedule_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduleChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('medication_id')) {
+      context.handle(
+        _medicationIdMeta,
+        medicationId.isAcceptableOrUnknown(
+          data['medication_id']!,
+          _medicationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_medicationIdMeta);
+    }
+    if (data.containsKey('changed_at_utc_ms')) {
+      context.handle(
+        _changedAtUtcMsMeta,
+        changedAtUtcMs.isAcceptableOrUnknown(
+          data['changed_at_utc_ms']!,
+          _changedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtUtcMsMeta);
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minutesMeta);
+    }
+    if (data.containsKey('previous_weekdays')) {
+      context.handle(
+        _previousWeekdaysMeta,
+        previousWeekdays.isAcceptableOrUnknown(
+          data['previous_weekdays']!,
+          _previousWeekdaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previousWeekdaysMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    medicationId,
+    changedAtUtcMs,
+    minutes,
+  };
+  @override
+  ScheduleChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduleChangeRow(
+      medicationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medication_id'],
+      )!,
+      changedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at_utc_ms'],
+      )!,
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      )!,
+      previousWeekdays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_weekdays'],
+      )!,
+    );
+  }
+
+  @override
+  $ScheduleChangesTable createAlias(String alias) {
+    return $ScheduleChangesTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class ScheduleChangeRow extends DataClass
+    implements Insertable<ScheduleChangeRow> {
+  final String medicationId;
+  final int changedAtUtcMs;
+  final int minutes;
+  final int previousWeekdays;
+  const ScheduleChangeRow({
+    required this.medicationId,
+    required this.changedAtUtcMs,
+    required this.minutes,
+    required this.previousWeekdays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['medication_id'] = Variable<String>(medicationId);
+    map['changed_at_utc_ms'] = Variable<int>(changedAtUtcMs);
+    map['minutes'] = Variable<int>(minutes);
+    map['previous_weekdays'] = Variable<int>(previousWeekdays);
+    return map;
+  }
+
+  ScheduleChangesCompanion toCompanion(bool nullToAbsent) {
+    return ScheduleChangesCompanion(
+      medicationId: Value(medicationId),
+      changedAtUtcMs: Value(changedAtUtcMs),
+      minutes: Value(minutes),
+      previousWeekdays: Value(previousWeekdays),
+    );
+  }
+
+  factory ScheduleChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduleChangeRow(
+      medicationId: serializer.fromJson<String>(json['medicationId']),
+      changedAtUtcMs: serializer.fromJson<int>(json['changedAtUtcMs']),
+      minutes: serializer.fromJson<int>(json['minutes']),
+      previousWeekdays: serializer.fromJson<int>(json['previousWeekdays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'medicationId': serializer.toJson<String>(medicationId),
+      'changedAtUtcMs': serializer.toJson<int>(changedAtUtcMs),
+      'minutes': serializer.toJson<int>(minutes),
+      'previousWeekdays': serializer.toJson<int>(previousWeekdays),
+    };
+  }
+
+  ScheduleChangeRow copyWith({
+    String? medicationId,
+    int? changedAtUtcMs,
+    int? minutes,
+    int? previousWeekdays,
+  }) => ScheduleChangeRow(
+    medicationId: medicationId ?? this.medicationId,
+    changedAtUtcMs: changedAtUtcMs ?? this.changedAtUtcMs,
+    minutes: minutes ?? this.minutes,
+    previousWeekdays: previousWeekdays ?? this.previousWeekdays,
+  );
+  ScheduleChangeRow copyWithCompanion(ScheduleChangesCompanion data) {
+    return ScheduleChangeRow(
+      medicationId: data.medicationId.present
+          ? data.medicationId.value
+          : this.medicationId,
+      changedAtUtcMs: data.changedAtUtcMs.present
+          ? data.changedAtUtcMs.value
+          : this.changedAtUtcMs,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+      previousWeekdays: data.previousWeekdays.present
+          ? data.previousWeekdays.value
+          : this.previousWeekdays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleChangeRow(')
+          ..write('medicationId: $medicationId, ')
+          ..write('changedAtUtcMs: $changedAtUtcMs, ')
+          ..write('minutes: $minutes, ')
+          ..write('previousWeekdays: $previousWeekdays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(medicationId, changedAtUtcMs, minutes, previousWeekdays);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduleChangeRow &&
+          other.medicationId == this.medicationId &&
+          other.changedAtUtcMs == this.changedAtUtcMs &&
+          other.minutes == this.minutes &&
+          other.previousWeekdays == this.previousWeekdays);
+}
+
+class ScheduleChangesCompanion extends UpdateCompanion<ScheduleChangeRow> {
+  final Value<String> medicationId;
+  final Value<int> changedAtUtcMs;
+  final Value<int> minutes;
+  final Value<int> previousWeekdays;
+  final Value<int> rowid;
+  const ScheduleChangesCompanion({
+    this.medicationId = const Value.absent(),
+    this.changedAtUtcMs = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.previousWeekdays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduleChangesCompanion.insert({
+    required String medicationId,
+    required int changedAtUtcMs,
+    required int minutes,
+    required int previousWeekdays,
+    this.rowid = const Value.absent(),
+  }) : medicationId = Value(medicationId),
+       changedAtUtcMs = Value(changedAtUtcMs),
+       minutes = Value(minutes),
+       previousWeekdays = Value(previousWeekdays);
+  static Insertable<ScheduleChangeRow> custom({
+    Expression<String>? medicationId,
+    Expression<int>? changedAtUtcMs,
+    Expression<int>? minutes,
+    Expression<int>? previousWeekdays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (medicationId != null) 'medication_id': medicationId,
+      if (changedAtUtcMs != null) 'changed_at_utc_ms': changedAtUtcMs,
+      if (minutes != null) 'minutes': minutes,
+      if (previousWeekdays != null) 'previous_weekdays': previousWeekdays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduleChangesCompanion copyWith({
+    Value<String>? medicationId,
+    Value<int>? changedAtUtcMs,
+    Value<int>? minutes,
+    Value<int>? previousWeekdays,
+    Value<int>? rowid,
+  }) {
+    return ScheduleChangesCompanion(
+      medicationId: medicationId ?? this.medicationId,
+      changedAtUtcMs: changedAtUtcMs ?? this.changedAtUtcMs,
+      minutes: minutes ?? this.minutes,
+      previousWeekdays: previousWeekdays ?? this.previousWeekdays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (medicationId.present) {
+      map['medication_id'] = Variable<String>(medicationId.value);
+    }
+    if (changedAtUtcMs.present) {
+      map['changed_at_utc_ms'] = Variable<int>(changedAtUtcMs.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (previousWeekdays.present) {
+      map['previous_weekdays'] = Variable<int>(previousWeekdays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduleChangesCompanion(')
+          ..write('medicationId: $medicationId, ')
+          ..write('changedAtUtcMs: $changedAtUtcMs, ')
+          ..write('minutes: $minutes, ')
+          ..write('previousWeekdays: $previousWeekdays, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DoseEventsTable extends DoseEvents
     with TableInfo<$DoseEventsTable, DoseEventRow> {
   @override
@@ -2386,6 +2733,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $MedicationDaysTable medicationDays = $MedicationDaysTable(this);
+  late final $ScheduleChangesTable scheduleChanges = $ScheduleChangesTable(
+    this,
+  );
   late final $DoseEventsTable doseEvents = $DoseEventsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   @override
@@ -2397,6 +2747,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     medications,
     medicationTimes,
     medicationDays,
+    scheduleChanges,
     doseEvents,
     settings,
   ];
@@ -2415,6 +2766,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('medication_days', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'medications',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('schedule_changes', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -2638,6 +2996,26 @@ final class $$MedicationsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$ScheduleChangesTable, List<ScheduleChangeRow>>
+  _scheduleChangesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.scheduleChanges,
+    aliasName: 'medications__id__schedule_changes__medication_id',
+  );
+
+  $$ScheduleChangesTableProcessedTableManager get scheduleChangesRefs {
+    final manager = $$ScheduleChangesTableTableManager(
+      $_db,
+      $_db.scheduleChanges,
+    ).filter((f) => f.medicationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scheduleChangesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$DoseEventsTable, List<DoseEventRow>>
   _doseEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.doseEvents,
@@ -2767,6 +3145,31 @@ class $$MedicationsTableFilterComposer
           }) => $$MedicationDaysTableFilterComposer(
             $db: $db,
             $table: $db.medicationDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> scheduleChangesRefs(
+    Expression<bool> Function($$ScheduleChangesTableFilterComposer f) f,
+  ) {
+    final $$ScheduleChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scheduleChanges,
+      getReferencedColumn: (t) => t.medicationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScheduleChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.scheduleChanges,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2975,6 +3378,31 @@ class $$MedicationsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> scheduleChangesRefs<T extends Object>(
+    Expression<T> Function($$ScheduleChangesTableAnnotationComposer a) f,
+  ) {
+    final $$ScheduleChangesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scheduleChanges,
+      getReferencedColumn: (t) => t.medicationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScheduleChangesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scheduleChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> doseEventsRefs<T extends Object>(
     Expression<T> Function($$DoseEventsTableAnnotationComposer a) f,
   ) {
@@ -3017,6 +3445,7 @@ class $$MedicationsTableTableManager
           PrefetchHooks Function({
             bool medicationTimesRefs,
             bool medicationDaysRefs,
+            bool scheduleChangesRefs,
             bool doseEventsRefs,
           })
         > {
@@ -3103,6 +3532,7 @@ class $$MedicationsTableTableManager
               ({
                 medicationTimesRefs = false,
                 medicationDaysRefs = false,
+                scheduleChangesRefs = false,
                 doseEventsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -3110,6 +3540,7 @@ class $$MedicationsTableTableManager
                   explicitlyWatchedTables: [
                     if (medicationTimesRefs) db.medicationTimes,
                     if (medicationDaysRefs) db.medicationDays,
+                    if (scheduleChangesRefs) db.scheduleChanges,
                     if (doseEventsRefs) db.doseEvents,
                   ],
                   addJoins: null,
@@ -3151,6 +3582,27 @@ class $$MedicationsTableTableManager
                                 table,
                                 p0,
                               ).medicationDaysRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.medicationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (scheduleChangesRefs)
+                        await $_getPrefetchedData<
+                          MedicationRow,
+                          $MedicationsTable,
+                          ScheduleChangeRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MedicationsTableReferences
+                              ._scheduleChangesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MedicationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scheduleChangesRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.medicationId == item.id,
@@ -3201,6 +3653,7 @@ typedef $$MedicationsTableProcessedTableManager =
       PrefetchHooks Function({
         bool medicationTimesRefs,
         bool medicationDaysRefs,
+        bool scheduleChangesRefs,
         bool doseEventsRefs,
       })
     >;
@@ -3738,6 +4191,318 @@ typedef $$MedicationDaysTableProcessedTableManager =
       $$MedicationDaysTableUpdateCompanionBuilder,
       (MedicationDayRow, $$MedicationDaysTableReferences),
       MedicationDayRow,
+      PrefetchHooks Function({bool medicationId})
+    >;
+typedef $$ScheduleChangesTableCreateCompanionBuilder =
+    ScheduleChangesCompanion Function({
+      required String medicationId,
+      required int changedAtUtcMs,
+      required int minutes,
+      required int previousWeekdays,
+      Value<int> rowid,
+    });
+typedef $$ScheduleChangesTableUpdateCompanionBuilder =
+    ScheduleChangesCompanion Function({
+      Value<String> medicationId,
+      Value<int> changedAtUtcMs,
+      Value<int> minutes,
+      Value<int> previousWeekdays,
+      Value<int> rowid,
+    });
+
+final class $$ScheduleChangesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ScheduleChangesTable,
+          ScheduleChangeRow
+        > {
+  $$ScheduleChangesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MedicationsTable _medicationIdTable(_$AppDatabase db) => db
+      .medications
+      .createAlias('schedule_changes__medication_id__medications__id');
+
+  $$MedicationsTableProcessedTableManager get medicationId {
+    final $_column = $_itemColumn<String>('medication_id')!;
+
+    final manager = $$MedicationsTableTableManager(
+      $_db,
+      $_db.medications,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_medicationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ScheduleChangesTableFilterComposer
+    extends Composer<_$AppDatabase, $ScheduleChangesTable> {
+  $$ScheduleChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get changedAtUtcMs => $composableBuilder(
+    column: $table.changedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousWeekdays => $composableBuilder(
+    column: $table.previousWeekdays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MedicationsTableFilterComposer get medicationId {
+    final $$MedicationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicationId,
+      referencedTable: $db.medications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationsTableFilterComposer(
+            $db: $db,
+            $table: $db.medications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduleChangesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScheduleChangesTable> {
+  $$ScheduleChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get changedAtUtcMs => $composableBuilder(
+    column: $table.changedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousWeekdays => $composableBuilder(
+    column: $table.previousWeekdays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MedicationsTableOrderingComposer get medicationId {
+    final $$MedicationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicationId,
+      referencedTable: $db.medications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.medications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduleChangesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScheduleChangesTable> {
+  $$ScheduleChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get changedAtUtcMs => $composableBuilder(
+    column: $table.changedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => column);
+
+  GeneratedColumn<int> get previousWeekdays => $composableBuilder(
+    column: $table.previousWeekdays,
+    builder: (column) => column,
+  );
+
+  $$MedicationsTableAnnotationComposer get medicationId {
+    final $$MedicationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.medicationId,
+      referencedTable: $db.medications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduleChangesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScheduleChangesTable,
+          ScheduleChangeRow,
+          $$ScheduleChangesTableFilterComposer,
+          $$ScheduleChangesTableOrderingComposer,
+          $$ScheduleChangesTableAnnotationComposer,
+          $$ScheduleChangesTableCreateCompanionBuilder,
+          $$ScheduleChangesTableUpdateCompanionBuilder,
+          (ScheduleChangeRow, $$ScheduleChangesTableReferences),
+          ScheduleChangeRow,
+          PrefetchHooks Function({bool medicationId})
+        > {
+  $$ScheduleChangesTableTableManager(
+    _$AppDatabase db,
+    $ScheduleChangesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScheduleChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScheduleChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScheduleChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> medicationId = const Value.absent(),
+                Value<int> changedAtUtcMs = const Value.absent(),
+                Value<int> minutes = const Value.absent(),
+                Value<int> previousWeekdays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleChangesCompanion(
+                medicationId: medicationId,
+                changedAtUtcMs: changedAtUtcMs,
+                minutes: minutes,
+                previousWeekdays: previousWeekdays,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String medicationId,
+                required int changedAtUtcMs,
+                required int minutes,
+                required int previousWeekdays,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduleChangesCompanion.insert(
+                medicationId: medicationId,
+                changedAtUtcMs: changedAtUtcMs,
+                minutes: minutes,
+                previousWeekdays: previousWeekdays,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ScheduleChangesTable, ScheduleChangeRow>(table),
+                  $$ScheduleChangesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({medicationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (medicationId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.medicationId,
+                        referencedTable: $$ScheduleChangesTableReferences
+                            ._medicationIdTable(db),
+                        referencedColumn: $$ScheduleChangesTableReferences
+                            ._medicationIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ScheduleChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScheduleChangesTable,
+      ScheduleChangeRow,
+      $$ScheduleChangesTableFilterComposer,
+      $$ScheduleChangesTableOrderingComposer,
+      $$ScheduleChangesTableAnnotationComposer,
+      $$ScheduleChangesTableCreateCompanionBuilder,
+      $$ScheduleChangesTableUpdateCompanionBuilder,
+      (ScheduleChangeRow, $$ScheduleChangesTableReferences),
+      ScheduleChangeRow,
       PrefetchHooks Function({bool medicationId})
     >;
 typedef $$DoseEventsTableCreateCompanionBuilder = DoseEventsCompanion Function({
@@ -4351,6 +5116,8 @@ class $AppDatabaseManager {
       $$MedicationTimesTableTableManager(_db, _db.medicationTimes);
   $$MedicationDaysTableTableManager get medicationDays =>
       $$MedicationDaysTableTableManager(_db, _db.medicationDays);
+  $$ScheduleChangesTableTableManager get scheduleChanges =>
+      $$ScheduleChangesTableTableManager(_db, _db.scheduleChanges);
   $$DoseEventsTableTableManager get doseEvents =>
       $$DoseEventsTableTableManager(_db, _db.doseEvents);
   $$SettingsTableTableManager get settings =>

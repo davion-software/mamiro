@@ -25,6 +25,8 @@
 
 **History** shows the last seven days, a streak and a log of recent actions. Tap a date to see its timeline. The weekly percentage counts taken doses out of all taken, skipped and missed doses. Pending doses stay out of the calculation.
 
+When you edit a time or weekday, Mamiro keeps the schedule that applied to earlier doses. Removing a reminder during its two-hour window cancels the pending dose. Completed, skipped and already missed doses keep their outcomes. For installations upgraded from schema v3 or earlier, Mamiro can recover explicit log entries, but it cannot reconstruct schedules that older releases overwrote.
+
 ## Try Mamiro
 
 <p align="center">

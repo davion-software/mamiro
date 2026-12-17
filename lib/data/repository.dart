@@ -41,6 +41,7 @@ final class MamiroRepository {
         _database.medications,
         _database.medicationTimes,
         _database.medicationDays,
+        _database.scheduleChanges,
         if (historySince != null) _database.doseEvents,
       },
       load: () => _loadMedications(historySince: historySince),
@@ -484,6 +485,7 @@ final class MamiroRepository {
               row.deletedAtUtcMs.isBiggerOrEqualValue(utcMs(historySince)));
     });
     final medicationRows = await query.get();
+    final changes = await _loadScheduleChanges(historySince);
     final timeRows = await _database.select(_database.medicationTimes).get();
     final dayRows = await _database.select(_database.medicationDays).get();
     final timesByMedication = <String, List<int>>{};
@@ -499,10 +501,40 @@ final class MamiroRepository {
         if (!row.isDeleted || timesByMedication.containsKey(row.id))
           medicationFromRow(
             row,
+            scheduleChanges: changes[row.id] ?? const {},
             timesMinutes: [...?timesByMedication[row.id]]..sort(),
             daysOfWeek: [...?daysByMedication[row.id]]..sort(),
           ),
     ];
+  }
+
+  Future<Map<String, Map<int, List<ScheduleChange>>>> _loadScheduleChanges(
+    DateTime? since,
+  ) async {
+    final query = _database.select(_database.scheduleChanges)
+      ..orderBy([(row) => OrderingTerm.desc(row.changedAtUtcMs)]);
+    if (since != null) {
+      query.where(
+        (row) => row.changedAtUtcMs.isBiggerOrEqualValue(utcMs(since)),
+      );
+    }
+    final changes = <String, Map<int, List<ScheduleChange>>>{};
+    for (final row in await query.get()) {
+      final minutes = changes[row.medicationId] ??= {};
+      (minutes[row.minutes] ??= []).add(
+        ScheduleChange(
+          at: localDateTime(row.changedAtUtcMs),
+          previousWeekdays: row.previousWeekdays,
+        ),
+      );
+    }
+    return {
+      for (final entry in changes.entries)
+        entry.key: Map.unmodifiable({
+          for (final time in entry.value.entries)
+            time.key: List<ScheduleChange>.unmodifiable(time.value),
+        }),
+    };
   }
 
   Future<List<DoseEvent>> _loadEvents() async {
@@ -523,6 +555,7 @@ final class MamiroRepository {
   /// history or be revived by a stale write.
   Future<void> _wipeCabinet() async {
     await _database.delete(_database.doseEvents).go();
+    await _database.delete(_database.scheduleChanges).go();
     await _database.delete(_database.medicationTimes).go();
     await _database.delete(_database.medicationDays).go();
     await _database.delete(_database.medications).go();
@@ -546,12 +579,52 @@ final class MamiroRepository {
     await _writeSettings(snapshot.settings);
   }
 
+  /// Called in the same transaction as the replacement of the current rules.
+  /// A quantity, note or label edit never creates a new schedule.
+  Future<void> _archiveChanges(Medication next, int stamp) async {
+    final times = await (_database.select(
+      _database.medicationTimes,
+    )..where((row) => row.medicationId.equals(next.id))).get();
+    final days = await (_database.select(
+      _database.medicationDays,
+    )..where((row) => row.medicationId.equals(next.id))).get();
+    final oldTimes = times.map((row) => row.minutes).toSet();
+    final newTimes = next.timesMinutes.toSet();
+    final before = weekdayMask(days.map((row) => row.weekday));
+    final after = weekdayMask(next.daysOfWeek);
+    for (final minute in oldTimes.union(newTimes)) {
+      final previous = oldTimes.contains(minute) ? before : 0;
+      if (previous == (newTimes.contains(minute) ? after : 0)) continue;
+      // Multiple saves at the same instant keep the original baseline.
+      await _database
+          .into(_database.scheduleChanges)
+          .insert(
+            ScheduleChangesCompanion.insert(
+              medicationId: next.id,
+              changedAtUtcMs: stamp,
+              minutes: minute,
+              previousWeekdays: previous,
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+    }
+  }
+
   Future<void> _writeMedication(
     Medication medication,
     DateTime now, {
     MedicationRow? existing,
   }) async {
     final stamp = utcMs(now);
+    if (existing != null) {
+      if (existing.isDeleted) {
+        await (_database.delete(
+          _database.scheduleChanges,
+        )..where((row) => row.medicationId.equals(medication.id))).go();
+      } else {
+        await _archiveChanges(medication, stamp);
+      }
+    }
     await _database
         .into(_database.medications)
         .insertOnConflictUpdate(
