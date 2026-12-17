@@ -16,28 +16,43 @@
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
-  "todayNextOne": "Next: {name} at {time}",
-  "@todayNextOne": {
+  "todayInMinutes": "In {minutes} min",
+  "@todayInMinutes": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
+      "minutes": {
+        "type": "int"
       }
     }
   },
-  "todayNextMany": "Next: {count} doses at {time}",
-  "@todayNextMany": {
+  "todayInHours": "In {hours} h",
+  "@todayInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "todayInHoursMinutes": "In {hours} h {minutes} min",
+  "@todayInHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTakeGroup": "Take all ({count})",
+  "@todayTakeGroup": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "time": {
-        "type": "String"
       }
     }
   },
+  "todayTaken": "Taken",
+  "todayPending": "Pending",
   "todayAllDone": "All done for today",
   "todayWaiting": "{count, plural, =1{1 dose is waiting} other{{count} doses are waiting}}",
   "@todayWaiting": {
@@ -48,7 +63,7 @@
     }
   },
   "sectionDueNow": "Due now",
-  "sectionNext": "Next",
+  "sectionNext": "Next dose",
   "sectionLater": "Later today",
   "sectionDone": "Done",
   "sectionRefill": "Refill soon",
@@ -95,16 +110,7 @@
       }
     }
   },
-  "refillSoonTag": "refill soon",
   "restock": "Restock",
-  "restockTitle": "Restock {name}",
-  "@restockTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "restockField": "Pills to add",
   "restockConfirm": "Add",
   "cancel": "Cancel",
@@ -114,449 +120,6 @@
   "addShort": "Add",
   "nothingToday": "Nothing scheduled today.",
   "alarmDoseDue": "Dose due",
-  "alarmCounter": "{index} of {count}",
-  "@alarmCounter": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "alarmTestLabel": "Test alarm",
-  "alarmOnTime": "Right on time",
-  "alarmLateMinutes": "Scheduled {minutes} min ago",
-  "@alarmLateMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "alarmLateHours": "Scheduled {hours} h {minutes} min ago",
-  "@alarmLateHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "alarmAlsoDue": "Also due: {names}",
-  "@alarmAlsoDue": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmSnooze": "Snooze {minutes} min",
-  "@alarmSnooze": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "snoozeShort": "Snooze",
-  "alarmNotificationTitle": "Time for {name}",
-  "@alarmNotificationTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "channelRingVibrate": "Dose alarms",
-  "channelRing": "Dose alarms (no vibration)",
-  "channelVibrate": "Dose alarms (silent)",
-  "channelQuiet": "Dose alarms (silent, no vibration)",
-  "channelDescription": "Rings at dose time until you take, snooze, or skip",
-  "testNotificationBody": "This is how Mamiro rings at dose time.",
-  "cabinetTitle": "Cabinet",
-  "cabinetSubtitle": "What you take, when, and on which days.",
-  "everyDay": "Every day",
-  "editorAddTitle": "Add medication",
-  "editorEditTitle": "Edit medication",
-  "fieldName": "Name",
-  "nameRequired": "Give it a name",
-  "fieldDosage": "Dosage",
-  "dosageHint": "10 mg",
-  "dosageRequired": "Add a dosage",
-  "fieldNotes": "Notes",
-  "notesHint": "with breakfast",
-  "sectionTimes": "Times",
-  "addTime": "Add time",
-  "timeHelp": "Tap a time to change it.",
-  "timesRequired": "Add at least one time",
-  "sectionDays": "Days",
-  "daysSpecific": "Specific days",
-  "daysRequired": "Pick at least one day",
-  "sectionInventory": "Inventory",
-  "trackPills": "Track remaining pills",
-  "trackPillsHelp": "One pill is subtracted each time you take a dose.",
-  "pillCount": "Pills on hand",
-  "countRequired": "Add a count",
-  "thresholdField": "Remind me to refill at",
-  "thresholdRequired": "Add a refill level",
-  "wholeNumber": "Enter a whole number",
-  "thresholdWarning": "You're already at or below the refill level.",
-  "sectionAppearance": "Appearance",
-  "shapeCapsule": "Capsule",
-  "shapeTablet": "Tablet",
-  "shapeSoftgel": "Softgel",
-  "colorSage": "Sage",
-  "colorMoss": "Moss",
-  "colorTerracotta": "Terracotta",
-  "colorClay": "Clay",
-  "colorSand": "Sand",
-  "colorSlate": "Slate",
-  "colorInk": "Ink",
-  "colorBlush": "Blush",
-  "save": "Save",
-  "deleteMedication": "Delete medication",
-  "deleteTitle": "Remove {name}?",
-  "deleteBody": "It will leave Today and its alarms will stop. Your history will be kept.",
-  "delete": "Delete",
-  "historyTitle": "Last 7 days",
-  "historyTaken": "{taken} of {total} taken",
-  "@historyTaken": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "historyNoData": "No doses to count yet.",
-  "streakNone": "No streak yet",
-  "streakDays": "{count, plural, =1{1-day streak} other{{count}-day streak}}",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sectionDayByDay": "Day by day",
-  "legendComplete": "All taken",
-  "legendMixed": "Missed or skipped",
-  "legendPending": "In progress",
-  "legendEmpty": "No doses",
-  "dayHint": "Tap a day to see its doses.",
-  "daySheetEmpty": "No doses were scheduled.",
-  "sectionLog": "Recent log",
-  "logEmpty": "Takes, skips, and snoozes will land here.",
-  "today": "Today",
-  "yesterday": "Yesterday",
-  "logSkippedAt": "Skipped at {time}",
-  "@logSkippedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "logSnoozedAt": "Snoozed at {time}",
-  "@logSnoozedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "logScheduled": "scheduled {time}",
-  "@logScheduled": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsTitle": "Settings",
-  "settingsIntro": "Mamiro can alert you even when the app is closed.",
-  "sectionAccess": "Alarm access",
-  "accessNotifications": "Notifications",
-  "accessNotificationsHelp": "Get alarms when the app is closed.",
-  "accessExact": "Exact timing",
-  "accessExactHelp": "Ring on the minute",
-  "accessFullScreen": "Full-screen alarms",
-  "accessFullScreenHelp": "Show alarms over the lock screen",
-  "allow": "Allow",
-  "open": "Open",
-  "allowed": "Allowed",
-  "sectionAlarm": "Alarm",
-  "sound": "Sound",
-  "soundHelp": "Alarm tone at dose time",
-  "vibration": "Vibration",
-  "vibrationHelp": "Vibrate with the alarm",
-  "banners": "Pending doses",
-  "bannersHelp": "On the Today screen",
-  "sectionSnooze": "Snooze alarm",
-  "minutesShort": "{minutes} min",
-  "@minutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "sectionTest": "Test",
-  "testNow": "Test alarm now",
-  "testClosed": "Test with the app closed",
-  "testClosedHelp": "Close Mamiro within 10 seconds to test the alarm with the app closed.",
-  "testScheduled": "Test alarm set for {time}",
-  "@testScheduled": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "sectionAdvanced": "Advanced",
-  "restoreDemo": "Restore demo cabinet",
-  "clearAll": "Clear all data",
-  "demoRestored": "Demo cabinet restored",
-  "cleared": "All data cleared",
-  "clearTitle": "Clear this device?",
-  "clearBody": "This removes every medication and log from this phone. It cannot be undone.",
-  "clearConfirm": "Clear all",
-  "notFoundTitle": "We couldn't find that screen.",
-  "notFoundBody": "It may have moved. Head back to Today.",
-  "goToday": "Go to Today",
-  "demoVitaminD3": "Vitamin D3",
-  "demoMagnesium": "Magnesium",
-  "demoWithBreakfast": "with breakfast",
-  "demoSameTimes": "same times each day",
-  "demoBeforeBed": "before bed",
-  "sectionTheme": "Theme",
-  "themeNightApricot": "Night blue & apricot",
-  "themeCobaltPeach": "Cobalt & peach",
-  "themeTealCoral": "Teal & coral",
-  "themePlumPeach": "Plum & peach",
-  "themeDefault": "Default",
-  "undoTaken": "Taken: {name}",
-  "@undoTaken": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "undoSkipped": "Skipped: {name}",
-  "@undoSkipped": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "undoRecorded": "{count, plural, =1{1 dose recorded} other{{count} doses recorded}}",
-  "@undoRecorded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lateTakeTitleOne": "When did you take {name}?",
-  "@lateTakeTitleOne": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "lateTakeTitleMany": "When did you take these {count} doses?",
-  "@lateTakeTitleMany": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lateTakeNow": "Now ({time})",
-  "@lateTakeNow": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "lateTakeOnTime": "On time ({time})",
-  "@lateTakeOnTime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "lateTakeOther": "Another time…",
-  "lateTakeAdjusted": "Set to {time}: it must be between the scheduled time and now.",
-  "@lateTakeAdjusted": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "accessBannerNotifications": "Alarms won't ring while the app is closed",
-  "accessBannerExact": "Alarms may ring late",
-  "accessBannerEnable": "Turn on",
-  "primerTitle": "So Mamiro rings on time",
-  "primerClosedApp": "Alarms ring at dose time, even when the app is closed.",
-  "primerActions": "Take, snooze, or skip right from the notification.",
-  "primerLater": "You can change this anytime in Settings.",
-  "primerAllow": "Allow alarms",
-  "primerNotNow": "Not now",
-  "earlyTakeTitle": "{count, plural, =1{Take {name} now?} other{Take {count} doses now?}}",
-  "earlyTakeBody": "It's scheduled for {time}.",
-  "@earlyTakeTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@earlyTakeBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmGroupTitle": "{count} doses at {time}",
-  "@alarmGroupTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "historyRange": "{month} {first} – {last}",
-  "@historyRange": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "first": {
-        "type": "int"
-      },
-      "last": {
-        "type": "int"
-      }
-    }
-  },
-  "historyToday": "Today, {date}",
-  "@historyToday": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "historyTakenCount": "{count} taken",
-  "@historyTakenCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "historySkippedCount": "{count} skipped",
-  "@historySkippedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "historyMissedCount": "{count} missed",
-  "@historyMissedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "historyDayEmpty": "No doses were scheduled.",
-  "cabinetCount": "{count, plural, =1{1 medication} other{{count} medications}}",
-  "@cabinetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "cabinetSearch": "Search medications",
-  "cabinetNoMatches": "No matching medications",
-  "cabinetAll": "All medications",
-  "cabinetOthers": "Other medications",
-  "cabinetStockOk": "No refills needed",
-  "cabinetSortAscending": "Sort A to Z",
-  "cabinetSortDescending": "Sort Z to A",
-  "cabinetEdit": "Edit",
-  "cabinetFrequency": "Frequency",
-  "cabinetQuantity": "Quantity",
-  "restockPositive": "Enter a number greater than zero",
-  "medicationPreview": "Preview",
-  "editorSchedule": "Schedule",
-  "editorAppearance": "Shape and color",
-  "editorColor": "Color",
-  "editorExtras": "Inventory and notes",
-  "editorOptional": "Optional",
-  "editorApply": "Apply",
-  "editorSelectDays": "Choose days",
-  "editorAvailable": "Pills on hand",
-  "editorThreshold": "Refill at",
-  "editorQuantity": "{count, plural, =1{1 pill} other{{count} pills}}",
-  "@editorQuantity": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editorRefillAt": "Refill at {count}",
-  "@editorRefillAt": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editorSave": "Save medication",
-  "restockTotal": "New total",
-  "addPills": "{count, plural, =1{Add 1 pill} other{Add {count} pills}}",
-  "increaseCount": "Add one pill",
-  "decreaseCount": "Subtract one pill",
-  "doseTime": "Dose time",
-  "@addPills": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@deleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTaken": "I took {name}",
   "@alarmTaken": {
     "placeholders": {
@@ -638,14 +201,473 @@
       }
     }
   },
+  "alarmGroupTitle": "{count} doses at {time}",
+  "@alarmGroupTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "alarmTestStop": "Stop test",
+  "alarmTestLabel": "Test alarm",
+  "alarmOnTime": "Right on time",
+  "alarmLateMinutes": "Scheduled {minutes} min ago",
+  "@alarmLateMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmLateHours": "Scheduled {hours} h {minutes} min ago",
+  "@alarmLateHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmSnooze": "Snooze {minutes} min",
+  "@alarmSnooze": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "snoozeShort": "Snooze",
+  "alarmNotificationTitle": "Time for {name}",
+  "@alarmNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "channelRingVibrate": "Dose alarms",
+  "channelRing": "Dose alarms (no vibration)",
+  "channelVibrate": "Dose alarms (silent)",
+  "channelQuiet": "Dose alarms (silent, no vibration)",
+  "channelDescription": "Rings at dose time until you take, snooze, or skip",
+  "testNotificationBody": "This is how Mamiro rings at dose time.",
+  "cabinetTitle": "Cabinet",
+  "cabinetCount": "{count, plural, =1{1 medication} other{{count} medications}}",
+  "@cabinetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinetSearch": "Search medications",
+  "cabinetNoMatches": "No matching medications",
+  "cabinetAll": "All medications",
+  "cabinetOthers": "Other medications",
+  "cabinetStockOk": "No refills needed",
+  "cabinetSortAscending": "Sort A to Z",
+  "cabinetSortDescending": "Sort Z to A",
+  "cabinetEdit": "Edit",
+  "cabinetFrequency": "Frequency",
+  "cabinetQuantity": "Quantity",
+  "restockPositive": "Enter a number greater than zero",
+  "everyDay": "Every day",
+  "medicationPreview": "Preview",
+  "editorSchedule": "Schedule",
+  "editorAppearance": "Shape and color",
+  "editorColor": "Color",
+  "editorExtras": "Inventory and notes",
+  "editorOptional": "Optional",
+  "editorApply": "Apply",
+  "editorSelectDays": "Choose days",
+  "editorAvailable": "Pills on hand",
+  "editorThreshold": "Refill at",
+  "editorQuantity": "{count, plural, =1{1 pill} other{{count} pills}}",
+  "@editorQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorRefillAt": "Refill at {count}",
+  "@editorRefillAt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorSave": "Save medication",
+  "editorAddTitle": "Add medication",
+  "editorEditTitle": "Edit medication",
+  "fieldName": "Name",
+  "nameRequired": "Give it a name",
+  "fieldDosage": "Dosage",
+  "dosageHint": "10 mg",
+  "dosageRequired": "Add a dosage",
+  "fieldNotes": "Notes",
+  "notesHint": "with breakfast",
+  "sectionTimes": "Times",
+  "addTime": "Add time",
+  "timeHelp": "Tap a time to change it.",
+  "timesRequired": "Add at least one time",
+  "sectionDays": "Days",
+  "daysSpecific": "Specific days",
+  "daysRequired": "Pick at least one day",
+  "sectionInventory": "Inventory",
+  "trackPills": "Track remaining pills",
+  "trackPillsHelp": "One pill is subtracted each time you take a dose.",
+  "pillCount": "Pills on hand",
+  "countRequired": "Add a count",
+  "thresholdField": "Remind me to refill at",
+  "thresholdRequired": "Add a refill level",
+  "wholeNumber": "Enter a whole number",
+  "thresholdWarning": "You're already at or below the refill level.",
+  "sectionAppearance": "Appearance",
+  "shapeCapsule": "Capsule",
+  "shapeTablet": "Tablet",
+  "shapeSoftgel": "Softgel",
+  "colorSage": "Sage",
+  "colorMoss": "Moss",
+  "colorTerracotta": "Terracotta",
+  "colorClay": "Clay",
+  "colorSand": "Sand",
+  "colorSlate": "Slate",
+  "colorInk": "Ink",
+  "colorBlush": "Blush",
+  "save": "Save",
+  "deleteMedication": "Delete medication",
+  "delete": "Delete",
+  "historyRange": "{month} {first} – {last}",
+  "@historyRange": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "historyToday": "Today, {date}",
+  "@historyToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTakenCount": "{count} taken",
+  "@historyTakenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historySkippedCount": "{count} skipped",
+  "@historySkippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMissedCount": "{count} missed",
+  "@historyMissedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTitle": "Last 7 days",
+  "historyTaken": "{taken} of {total} taken",
+  "@historyTaken": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyNoData": "No doses to count yet.",
+  "streakNone": "No streak yet",
+  "streakDays": "{count, plural, =1{1-day streak} other{{count}-day streak}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "legendComplete": "All taken",
+  "legendMixed": "Missed or skipped",
+  "legendPending": "In progress",
+  "legendEmpty": "No doses",
+  "historyDayEmpty": "No doses were scheduled.",
+  "sectionLog": "Recent log",
+  "logEmpty": "Takes, skips, and snoozes will land here.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "logSkippedAt": "Skipped at {time}",
+  "@logSkippedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logSnoozedAt": "Snoozed at {time}",
+  "@logSnoozedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logScheduled": "scheduled {time}",
+  "@logScheduled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "settingsDevice": "On this device",
   "notificationsActive": "Notifications enabled",
   "enableNotifications": "Enable notifications",
   "reviewAccess": "Review",
   "themePickerTitle": "Mamiro theme",
+  "settingsTitle": "Settings",
+  "settingsIntro": "Mamiro can alert you even when the app is closed.",
+  "sectionAccess": "Alarm access",
+  "accessNotifications": "Notifications",
+  "accessNotificationsHelp": "Get alarms when the app is closed.",
+  "accessExact": "Exact timing",
+  "accessExactHelp": "Ring on the minute",
+  "accessFullScreen": "Full-screen alarms",
+  "accessFullScreenHelp": "Show alarms over the lock screen",
   "accessBannerFullScreen": "Alarms won’t open in full screen",
+  "allow": "Allow",
+  "open": "Open",
+  "allowed": "Allowed",
+  "sound": "Sound",
+  "vibration": "Vibration",
+  "banners": "Pending doses",
+  "bannersHelp": "On the Today screen",
+  "sectionSnooze": "Snooze alarm",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionTest": "Test",
+  "testNow": "Test alarm now",
+  "testClosed": "Test with the app closed",
+  "testClosedHelp": "Close Mamiro within 10 seconds to test the alarm with the app closed.",
+  "testScheduled": "Test alarm set for {time}",
+  "@testScheduled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionAdvanced": "Advanced",
+  "restoreDemo": "Restore demo cabinet",
+  "clearAll": "Clear all data",
+  "demoRestored": "Demo cabinet restored",
+  "cleared": "All data cleared",
   "restoreTitle": "Replace your medications and history?",
   "restoreBody": "The demo replaces your medications with examples and deletes your dose history. This cannot be undone.",
-  "restoreConfirm": "Replace"
+  "restoreConfirm": "Replace",
+  "clearTitle": "Clear this device?",
+  "clearBody": "This removes every medication and log from this phone. It cannot be undone.",
+  "clearConfirm": "Clear all",
+  "notFoundTitle": "We couldn't find that screen.",
+  "notFoundBody": "It may have moved. Head back to Today.",
+  "goToday": "Go to Today",
+  "demoVitaminD3": "Vitamin D3",
+  "demoMagnesium": "Magnesium",
+  "demoWithBreakfast": "with breakfast",
+  "demoSameTimes": "same times each day",
+  "demoBeforeBed": "before bed",
+  "sectionTheme": "Theme",
+  "themeNightApricot": "Night blue & apricot",
+  "themeCobaltPeach": "Cobalt & peach",
+  "themeTealCoral": "Teal & coral",
+  "themePlumPeach": "Plum & peach",
+  "themeDefault": "Default",
+  "undoTaken": "Taken: {name}",
+  "@undoTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undoSkipped": "Skipped: {name}",
+  "@undoSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undoRecorded": "{count, plural, =1{1 dose recorded} other{{count} doses recorded}}",
+  "@undoRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lateTakeTitleOne": "When did you take {name}?",
+  "@lateTakeTitleOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lateTakeTitleMany": "When did you take these {count} doses?",
+  "@lateTakeTitleMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lateTakeOther": "Another time…",
+  "lateTakeAdjusted": "Set to {time}: it must be between the scheduled time and now.",
+  "@lateTakeAdjusted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accessBannerNotifications": "Alarms won't ring while the app is closed",
+  "accessBannerExact": "Alarms may ring late",
+  "accessBannerEnable": "Turn on",
+  "primerTitle": "So Mamiro rings on time",
+  "primerClosedApp": "Alarms ring at dose time, even when the app is closed.",
+  "primerActions": "Manage single doses from the notification. Open Mamiro to review a group.",
+  "primerLater": "You can change this anytime in Settings.",
+  "primerAllow": "Allow alarms",
+  "primerNotNow": "Not now",
+  "earlyTakeTitle": "{count, plural, =1{Take {name} now?} other{Take {count} doses now?}}",
+  "earlyTakeBody": "It's scheduled for {time}.",
+  "@earlyTakeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@earlyTakeBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTitle": "Your medicines,\non time",
+  "welcomeBody": "Plan your doses and get a reminder when the next one is due.",
+  "welcomePrivacy": "Your data stays on your phone",
+  "welcomeAdd": "Add my first medicine",
+  "welcomeExplore": "Explore Mamiro",
+  "stepsWelcome": "Welcome to Mamiro.",
+  "stepsCabinet": "Your cabinet",
+  "stepsStart": "Start with your first medicine",
+  "stepsAddAction": "Add medicine",
+  "stepsAdd": "Add a medicine",
+  "stepsTitle": "First steps",
+  "stepsProgress": "{count} of 3",
+  "stepsEnable": "Enable notifications",
+  "stepsTest": "Try the alarm",
+  "stepsHide": "Hide first steps",
+  "stepsAction": "Turn on reminders",
+  "stepsDescription": "Get reminders even when Mamiro is closed.",
+  "stepsReminder": "Remind you at {time}?",
+  "stepsReminders": "Remind you at each dose?",
+  "stepsPermission": "Allow notifications to get reminders even when the app is closed.",
+  "stepsAllow": "Allow notifications",
+  "stepsDone": "Completed",
+  "@stepsProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepsReminder": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restockTotal": "New total",
+  "addPills": "{count, plural, =1{Add 1 pill} other{Add {count} pills}}",
+  "increaseCount": "Add one pill",
+  "decreaseCount": "Subtract one pill",
+  "doseTime": "Dose time",
+  "recordDose": "Record dose",
+  "lateTakeNow": "Now",
+  "lateTakeOnTime": "On time",
+  "deleteTitle": "Remove {name}?",
+  "deleteBody": "It will leave Today and its alarms will stop. Your history will be kept.",
+  "retry": "Retry",
+  "doseNotSaved": "Not saved",
+  "dosePending": "Still pending.",
+  "retryGroup": "Retry all {count}",
+  "undoGroup": "Undo all {count}",
+  "@addPills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@retryGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@undoGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

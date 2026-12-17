@@ -24,11 +24,13 @@ void main() {
     await pumpMamiro(tester);
 
     expect(find.text('Good morning'), findsOneWidget);
-    expect(find.text('Next: 3 doses at 8:00\u202fAM'), findsOneWidget);
+    expect(find.text('Next dose'), findsOneWidget);
+    expect(find.text('8:00\u202fAM'), findsOneWidget);
+    expect(find.text('In 1 h'), findsOneWidget);
     expect(find.textContaining('Vitamin D3'), findsWidgets);
     expect(find.text('0/5'), findsOneWidget);
     expect(find.text('Take all (3)'), findsOneWidget);
-    expect(find.text('REFILL SOON'), findsOneWidget);
+    expect(find.text('Restock'), findsOneWidget);
   });
 
   testWidgets('Today stays visible when the clock changes', (tester) async {
@@ -42,8 +44,62 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    await pumpAppFrames(tester);
+    expect(find.text('In 59 min'), findsOneWidget);
     expect(find.text('Good morning'), findsOneWidget);
     expect(find.textContaining('Vitamin D3'), findsWidgets);
+  });
+
+  testWidgets('the group action tracks the remaining doses at that time', (
+    tester,
+  ) async {
+    await pumpMamiro(
+      tester,
+      locale: const Locale('es'),
+      at: DateTime(2026, 8, 26, 7, 30),
+    );
+    expect(find.text('En 30 min'), findsOneWidget);
+    expect(find.text('Tomar'), findsNWidgets(3));
+    expect(find.text('20:00'), findsOneWidget);
+    expect(find.text('21:00'), findsOneWidget);
+    await tester.tap(find.text('Tomar').first);
+    await pumpAppFrames(tester);
+    expect(find.text('Tomar las 2'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
+    await tester.tap(find.text('Tomar las 2'));
+    await pumpAppFrames(tester);
+    expect(find.text('3/5'), findsOneWidget);
+    expect(find.text('Tomadas'), findsOneWidget);
+    expect(find.text('En 12 h 30 min'), findsOneWidget);
+    expect(find.text('Tomar'), findsOneWidget);
+    expect(find.textContaining('Tomar las'), findsNothing);
+  });
+
+  testWidgets('restocking from the compact strip clears the reminder', (
+    tester,
+  ) async {
+    await pumpMamiro(tester);
+    await tester.tap(find.text('Restock'));
+    await pumpAppFrames(tester);
+    await tester.enterText(find.byType(TextField), '12');
+    await tester.pump();
+    await tester.tap(find.text('Add 12 pills'));
+    await pumpAppFrames(tester);
+    expect(find.text('Restock'), findsNothing);
+  });
+
+  testWidgets('Today fits a small screen at large text sizes', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMamiro(
+      tester,
+      size: const Size(320, 568),
+      locale: const Locale('es'),
+      at: DateTime(2026, 8, 26, 7, 59, 59),
+    );
+    expect(find.text('En 1 min'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Reponer'), 250);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('four state-preserving shell branches open', (tester) async {
@@ -154,9 +210,12 @@ void main() {
     await pumpMamiro(tester, locale: const Locale('es', 'ES'));
 
     expect(find.text('Buenos días'), findsOneWidget);
-    expect(find.text('Próxima: 3 tomas a las 8:00'), findsOneWidget);
+    expect(find.text('Próxima toma'), findsOneWidget);
+    expect(find.text('8:00'), findsOneWidget);
+    expect(find.text('Tomar las 3'), findsOneWidget);
+    expect(find.text('En 1 h'), findsOneWidget);
     expect(find.text('Hoy'), findsOneWidget);
-    expect(find.text('REPONER PRONTO'), findsOneWidget);
+    expect(find.text('Reponer'), findsOneWidget);
   });
 
   testWidgets('unknown routes hide technical details', (tester) async {
@@ -218,9 +277,10 @@ void main() {
     await tester.tap(find.text('Take').first);
     await pumpAppFrames(tester);
     expect(find.text('When did you take Lisinopril?'), findsOneWidget);
-    expect(find.text('Now (10:30\u202fAM)'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.text('10:30\u202fAM'), findsOneWidget);
 
-    await tester.tap(find.text('On time (8:00\u202fAM)'));
+    await tester.tap(find.text('On time'));
     await pumpAppFrames(tester);
 
     expect(find.text('When did you take Lisinopril?'), findsNothing);
@@ -249,10 +309,10 @@ void main() {
     await pumpAppFrames(tester);
     expect(find.text('When did you take these 3 doses?'), findsOneWidget);
 
-    await tester.tap(find.text('On time (8:00\u202fAM)'));
+    await tester.tap(find.text('On time'));
     await pumpAppFrames(tester);
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('Taken at 8:00\u202fAM'), findsNWidgets(3));
     expect(find.text('3/5'), findsOneWidget);
   });
@@ -262,7 +322,7 @@ void main() {
 
     await tester.tap(find.text('Take').first);
     await pumpAppFrames(tester);
-    await tester.tap(find.text('Now (10:30\u202fAM)'));
+    await tester.tap(find.text('Now'));
     await pumpAppFrames(tester);
 
     expect(find.text('Taken at 10:30\u202fAM'), findsOneWidget);
@@ -278,9 +338,10 @@ void main() {
     await tester.tap(find.text('Tomar').first);
     await pumpAppFrames(tester);
     expect(find.text('¿Cuándo tomaste Lisinopril?'), findsOneWidget);
-    expect(find.text('Ahora (10:30)'), findsOneWidget);
+    expect(find.text('Ahora'), findsOneWidget);
+    expect(find.text('10:30'), findsOneWidget);
 
-    await tester.tap(find.text('A su hora (8:00)'));
+    await tester.tap(find.text('A su hora'));
     await pumpAppFrames(tester);
     expect(find.text('Tomada a las 8:00'), findsOneWidget);
   });
@@ -311,7 +372,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.tap(find.widgetWithText(TextButton, 'Undo'));
         await pumpAppFrames(tester);
         expect(find.text('Taken at $expected'), findsNothing);
         expect(find.text('0/5'), findsOneWidget);
@@ -350,7 +411,7 @@ void main() {
 
     expect(answer?.at, isNull);
     expect(answer, isNotNull);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   group('alarm permission explanation', () {
@@ -363,6 +424,10 @@ void main() {
       expect(find.text('So Mamiro rings on time'), findsOneWidget);
       expect(gateway.notificationRequests, 0);
 
+      gateway.grantedAccess = const AlarmAccess(
+        notifications: true,
+        exactTiming: false,
+      );
       await tester.tap(find.text('Allow alarms'));
       await pumpAppFrames(tester);
 
@@ -454,7 +519,7 @@ void main() {
     await tester.tap(find.text('Take all (3)'));
     await pumpAppFrames(tester);
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('3/5'), findsOneWidget);
   });
 }
