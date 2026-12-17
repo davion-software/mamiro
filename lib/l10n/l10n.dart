@@ -58,6 +58,23 @@ final class Formats {
   String longDate(DateTime day) =>
       _capitalize(DateFormat.MMMMEEEEd(_locale).format(day));
 
+  String historyRange(DateTime first, DateTime last) {
+    if (first.month == last.month && first.year == last.year) {
+      return l10n.historyRange(
+        DateFormat.MMMM(_locale).format(first),
+        first.day,
+        last.day,
+      );
+    }
+    final format = DateFormat.MMMd(_locale);
+    return '${format.format(first)} – ${format.format(last)}';
+  }
+
+  String historyDay(DateTime day, DateTime now) =>
+      day.year == now.year && day.month == now.month && day.day == now.day
+      ? l10n.historyToday(DateFormat.MMMMd(_locale).format(day))
+      : longDate(day);
+
   /// "Mon, Aug 24" / "Lun, 24 ago".
   String shortDate(DateTime day) =>
       _capitalize(DateFormat.MMMEd(_locale).format(day));
@@ -76,8 +93,9 @@ final class Formats {
 
   /// "Today", "Yesterday", or a short date.
   String relativeDay(DateTime day, DateTime now) {
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(day.year, day.month, day.day);
+    // Compare the calendar components, independent of local DST transitions.
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final target = DateTime.utc(day.year, day.month, day.day);
     final difference = today.difference(target).inDays;
     if (difference == 0) return l10n.today;
     if (difference == 1) return l10n.yesterday;

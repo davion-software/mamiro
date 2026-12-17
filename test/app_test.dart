@@ -1,13 +1,9 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mamiro/app.dart';
 import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/features/today/presentation/widgets/late_take_dialog.dart';
@@ -15,72 +11,11 @@ import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/core/theme_choice.dart';
 import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_overlay.dart';
-import 'package:mamiro/core/result.dart';
-import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
-import 'package:mamiro/data/providers.dart';
-import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
-import 'package:mamiro/services/app_providers.dart';
 
 import 'support/fake_alarm_gateway.dart';
-
-Future<void> pumpAppFrames(WidgetTester tester) async {
-  for (var frame = 0; frame < 5; frame++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
-Future<void> pumpMamiro(
-  WidgetTester tester, {
-  DateTime? at,
-  Stream<DateTime>? timeStream,
-  Size size = const Size(1200, 2400),
-  FakeAlarmGateway? alarmGateway,
-  Locale? locale,
-  DateTime? startedOn,
-  AppDatabase? database,
-}) async {
-  if (locale != null) {
-    tester.platformDispatcher.localesTestValue = [locale];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  }
-  tester.view
-    ..physicalSize = size
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
-  final now = at ?? DateTime(2026, 8, 26, 7);
-  // Unique ids: several writes in one test must not collide.
-  var nextId = 0;
-  // Passing a database simulates a restart: same storage, new app.
-  final db = database ?? AppDatabase(NativeDatabase.memory());
-  if (database == null) addTearDown(db.close);
-  final repository = MamiroRepository(db);
-  expect(
-    await repository.initialize(now: startedOn ?? DateTime(2026, 8, 20)),
-    isA<Ok<void, StorageFailure>>(),
-  );
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        mamiroRepositoryProvider.overrideWithValue(repository),
-        clockProvider.overrideWithValue(Clock.fixed(now)),
-        idGeneratorProvider.overrideWithValue(() => 'widget-${nextId++}'),
-        alarmGatewayProvider.overrideWithValue(
-          alarmGateway ?? FakeAlarmGateway(),
-        ),
-        if (timeStream == null)
-          currentMinuteProvider.overrideWithValue(AsyncData(now))
-        else
-          currentMinuteProvider.overrideWith((ref) => timeStream),
-      ],
-      child: const MamiroApp(),
-    ),
-  );
-  await pumpAppFrames(tester);
-}
+import 'support/pump_mamiro.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

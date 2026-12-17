@@ -37,6 +37,10 @@ Medication medicationFromRow(
     quantity: row.quantity,
     refillThreshold: row.refillThreshold,
     startsOn: localDateTime(row.createdAtUtcMs),
+    retiredAt: switch (row.deletedAtUtcMs) {
+      final int ms => localDateTime(ms),
+      null => null,
+    },
   );
 }
 
