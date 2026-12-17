@@ -15,6 +15,7 @@ import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
+import 'package:mamiro/services/alarm_time_zone.dart';
 import 'package:mamiro/services/serial_queue.dart';
 
 typedef AlarmResponseHandler = void Function(AlarmResponse response);
@@ -25,6 +26,8 @@ const _snoozeAction = 'snooze';
 const _skipAction = 'skip';
 const _iosCategory = 'dose_alarm';
 const _payloadSeparator = '|';
+const _renewalKey = 'renew-alarms';
+final int _renewalId = alarmNotificationId(_renewalKey);
 final int _testNotificationId = alarmNotificationId(testAlarmSlotKey);
 
 // Notification.FLAG_INSISTENT: repeat the sound until the alarm is handled.
@@ -40,7 +43,13 @@ const _alarmTone = UriAndroidNotificationSound(
 /// `setAlarmClock` when exact alarms are allowed. iOS gets a time-sensitive
 /// notification. Grouped alerts open Mamiro to choose the dose.
 final class LocalAlarmGateway implements AlarmGateway {
-  LocalAlarmGateway._(this._plugin, this._readFormats);
+  LocalAlarmGateway._(this._plugin, this._readFormats, this._readZone);
+
+  final Future<tz.Location> Function() _readZone;
+
+  // Leave headroom on Android devices with a 500-alarm limit.
+  @override
+  int get scheduleCapacity => _android == null ? maxScheduledAlarms : 450;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final Formats Function() _readFormats;
@@ -65,12 +74,13 @@ final class LocalAlarmGateway implements AlarmGateway {
     required AlarmResponseHandler onResponse,
     bool readLaunch = false,
     Formats Function() readFormats = _systemFormats,
+    Future<tz.Location> Function() readZone = deviceAlarmZone,
     required DidReceiveBackgroundNotificationResponseCallback
     onBackgroundResponse,
   }) async {
     final plugin = FlutterLocalNotificationsPlugin();
     final l10n = readFormats().l10n;
-    final gateway = LocalAlarmGateway._(plugin, readFormats);
+    final gateway = LocalAlarmGateway._(plugin, readFormats, readZone);
     void receive(NotificationResponse response) {
       final decoded = decodeAlarmResponse(response);
       if (decoded == null) return;
@@ -131,9 +141,11 @@ final class LocalAlarmGateway implements AlarmGateway {
 
   Future<void> _apply(AlarmPlan plan, AppSettings settings) async {
     final upcomingIds = {
-      for (final alarm in plan.upcoming) alarmNotificationId(alarm.slotKey),
+      if (plan.renewAt != null) _renewalId,
+      for (final alarm in plan.upcoming) alarmNotificationId(alarm.deliveryKey),
     };
     final ringingIds = {
+      for (final key in plan.ringingRepeatKeys) alarmNotificationId(key),
       for (final slotKey in plan.ringingSlotKeys) alarmNotificationId(slotKey),
     };
     final cancelled = <int>{};
@@ -153,39 +165,83 @@ final class LocalAlarmGateway implements AlarmGateway {
         await _plugin.cancel(id: pending.id);
       }
     }
-    if (plan.upcoming.isEmpty) return;
+    if (upcomingIds.isEmpty) return;
     // System preferences can change without restarting the process.
     final formats = _readFormats();
     final l10n = formats.l10n;
     final mode = await _scheduleMode();
+    final zone = plan.upcoming.any((a) => a.repeat != AlarmRepeat.once)
+        ? await _readZone()
+        : tz.UTC;
     for (final alarm in plan.upcoming) {
-      final id = alarmNotificationId(alarm.slotKey);
-      final payload = _payloadFor(alarm, settings, mode, formats);
+      final id = alarmNotificationId(alarm.deliveryKey);
+      final location = alarm.repeat == AlarmRepeat.once ? tz.UTC : zone;
+      final payload = _payloadFor(alarm, settings, mode, formats, location);
       if (!cancelled.contains(id) && pendingPayloads[id] == payload) continue;
       final medication = alarm.slot.medication;
+      // A snooze can expire while old requests are being removed. A single
+      // expired or rejected request must not prevent the remaining repeats.
+      try {
+        await _plugin.zonedSchedule(
+          id: id,
+          title: alarm.grouped
+              ? l10n.alarmGroupTitle(
+                  alarm.others.length + 1,
+                  formats.clock(alarm.slot.scheduledAt),
+                )
+              : l10n.alarmNotificationTitle(medication.name),
+          body: alarm.grouped
+              ? [
+                  medication.name,
+                  for (final slot in alarm.others) slot.medication.name,
+                ].join(', ')
+              : [
+                  if (medication.dosage.isNotEmpty) medication.dosage,
+                  formats.clock(alarm.slot.scheduledAt),
+                  if (medication.notes.isNotEmpty) medication.notes,
+                ].join(' · '),
+          payload: payload,
+          scheduledDate: tz.TZDateTime.from(alarm.fireAt, location),
+          matchDateTimeComponents: switch (alarm.repeat) {
+            AlarmRepeat.once => null,
+            AlarmRepeat.daily => DateTimeComponents.time,
+            AlarmRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+          },
+          notificationDetails: _details(alarm, settings, l10n),
+          androidScheduleMode: mode,
+        );
+      } on Object catch (error, stack) {
+        // flutter_local_notifications validates the date at dispatch time.
+        if (error is! PlatformException &&
+            !(error is ArgumentError && error.name == 'scheduledDate')) {
+          rethrow;
+        }
+        logUnexpected('mamiro.alarms', 'alarms.schedule', error, stack);
+      }
+    }
+    if (plan.renewAt case final at?) {
+      final payload =
+          '$_renewalKey|${at.millisecondsSinceEpoch}|${l10n.localeName}';
+      if (pendingPayloads[_renewalId] == payload) return;
       await _plugin.zonedSchedule(
-        id: id,
-        title: alarm.grouped
-            ? l10n.alarmGroupTitle(
-                alarm.others.length + 1,
-                formats.clock(alarm.slot.scheduledAt),
-              )
-            : l10n.alarmNotificationTitle(medication.name),
-        body: alarm.grouped
-            ? [
-                medication.name,
-                for (final slot in alarm.others) slot.medication.name,
-              ].join(', ')
-            : [
-                if (medication.dosage.isNotEmpty) medication.dosage,
-                formats.clock(alarm.slot.scheduledAt),
-                if (medication.notes.isNotEmpty) medication.notes,
-              ].join(' · '),
+        id: _renewalId,
+        title: l10n.appTitle,
+        body: l10n.alarmRenewalBody,
         payload: payload,
-        // An absolute instant: DST and day boundaries were resolved locally.
-        scheduledDate: tz.TZDateTime.from(alarm.fireAt, tz.UTC),
-        notificationDetails: _details(alarm, settings, l10n),
-        androidScheduleMode: mode,
+        scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+        androidScheduleMode: mode == AndroidScheduleMode.alarmClock
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'alarm_renewal',
+            l10n.alarmRenewalChannel,
+            icon: 'ic_stat_mamiro',
+            playSound: false,
+            enableVibration: false,
+          ),
+          iOS: const DarwinNotificationDetails(presentSound: false),
+        ),
       );
     }
   }
@@ -227,9 +283,13 @@ final class LocalAlarmGateway implements AlarmGateway {
   @override
   Future<void> dismissDelivered() {
     return _serial('alarms.dismiss', () async {
-      for (final active in await _plugin.getActiveNotifications()) {
-        final id = active.id;
-        if (id != null) await _plugin.cancel(id: id);
+      final ids = [
+        for (final active in await _plugin.getActiveNotifications())
+          if (active.id case final id? when id != _renewalId) id,
+      ];
+      if (ids.isNotEmpty) {
+        // Plugin.cancel also deletes the NEXT occurrence of repeating alarms.
+        await _alarmAccess.invokeMethod<void>('dismissDelivered', ids);
       }
     });
   }
@@ -315,7 +375,7 @@ final class LocalAlarmGateway implements AlarmGateway {
         // otherwise put a demo and an actual dose in one silent group.
         groupKey: test
             ? 'mamiro.test'
-            : 'mamiro.dose.${alarmNotificationId(alarm.slotKey)}',
+            : 'mamiro.dose.${alarmNotificationId(alarm.deliveryKey)}',
         visibility: NotificationVisibility.public,
         fullScreenIntent: true,
         autoCancel: test,
@@ -328,7 +388,9 @@ final class LocalAlarmGateway implements AlarmGateway {
             ? Int32List.fromList(const [_flagInsistent])
             : null,
         // A snooze is a fresh alert. Keep the original dose time in the body.
-        when: alarm.fireAt.millisecondsSinceEpoch,
+        when: alarm.repeat == AlarmRepeat.once
+            ? alarm.fireAt.millisecondsSinceEpoch
+            : null,
         timeoutAfter: test
             ? testAlarmDuration.inMilliseconds
             : alarm.silenceAt.difference(alarm.fireAt).inMilliseconds,
@@ -364,7 +426,11 @@ final class LocalAlarmGateway implements AlarmGateway {
 
 AlarmResponse? decodeAlarmResponse(NotificationResponse response) {
   final payload = response.payload;
-  if (payload == null || payload.isEmpty) return null;
+  if (payload == null ||
+      payload.isEmpty ||
+      payload.startsWith('$_renewalKey|')) {
+    return null;
+  }
   return AlarmResponse(
     slotKey: payload.split(_payloadSeparator).first,
     action: switch (response.actionId) {
@@ -383,21 +449,26 @@ String _payloadFor(
   AppSettings settings,
   AndroidScheduleMode mode,
   Formats formats,
+  tz.Location zone,
 ) {
   final medication = alarm.slot.medication;
   return [
-    alarm.slotKey,
+    alarm.deliveryKey,
     formats.l10n.localeName,
     formats.use24h,
-    alarm.fireAt.millisecondsSinceEpoch,
+    if (alarm.repeat == AlarmRepeat.once) alarm.fireAt.millisecondsSinceEpoch,
+    zone.name,
     _channelFor(settings).id,
     settings.snoozeMinutes,
     mode.name,
-    'v3', // Replace pending alerts with stale timestamps and grouping.
+    'v4', // Local calendar rules and date-independent repeat identities.
     medication.name,
     medication.dosage,
     medication.notes,
-    for (final other in alarm.others) ...[other.id, other.medication.name],
+    for (final other in alarm.others) ...[
+      other.medication.id,
+      other.medication.name,
+    ],
   ].join(_payloadSeparator);
 }
 

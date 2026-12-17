@@ -84,6 +84,8 @@
   "channelVibrate": "Alarmas de tomas (en silencio)",
   "channelQuiet": "Alarmas de tomas (en silencio, sin vibración)",
   "channelDescription": "Suena a la hora de cada toma hasta que la tomas, pospones u omites",
+  "alarmRenewalChannel": "Renovación de recordatorios",
+  "alarmRenewalBody": "Abre Mamiro para renovar tus próximos recordatorios.",
   "testNotificationBody": "Así sonará Mamiro a la hora de cada toma.",
   "cabinetTitle": "Botiquín",
   "cabinetCount": "{count, plural, =1{1 medicamento} other{{count} medicamentos}}",

@@ -62,6 +62,12 @@ class MainActivity : FlutterActivity() {
                             getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
                         } else null
                     )
+                    "dismissDelivered" -> {
+                        // Cancel only the notification, never its AlarmManager repeat.
+                        val manager = getSystemService(NotificationManager::class.java)
+                        call.arguments<List<Int>>()?.forEach { manager.cancel(it) }
+                        result.success(null)
+                    }
                     "setAlarmVisible" -> {
                         setAlarmVisible(call.arguments == true)
                         result.success(null)

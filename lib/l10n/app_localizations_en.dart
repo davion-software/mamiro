@@ -329,6 +329,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rings at dose time until you take, snooze, or skip';
 
   @override
+  String get alarmRenewalChannel => 'Reminder coverage';
+
+  @override
+  String get alarmRenewalBody =>
+      'Open Mamiro to refresh your upcoming reminders.';
+
+  @override
   String get testNotificationBody => 'This is how Mamiro rings at dose time.';
 
   @override

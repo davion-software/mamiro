@@ -331,6 +331,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Suena a la hora de cada toma hasta que la tomas, pospones u omites';
 
   @override
+  String get alarmRenewalChannel => 'Renovación de recordatorios';
+
+  @override
+  String get alarmRenewalBody =>
+      'Abre Mamiro para renovar tus próximos recordatorios.';
+
+  @override
   String get testNotificationBody =>
       'Así sonará Mamiro a la hora de cada toma.';
 

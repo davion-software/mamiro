@@ -41,6 +41,38 @@ void main() {
   const slotKey = 'demo-lisinopril@2026-08-26T08:00';
   final now = DateTime(2026, 8, 26, 8, 3);
 
+  test(
+    'a recurring action weeks later updates only the current dose once',
+    () async {
+      final repository = await _demoRepository();
+      final at = DateTime(2026, 10, 21, 20, 5);
+      for (final actionAt in [
+        at,
+        at,
+        DateTime(2026, 10, 22, 7),
+        DateTime(2026, 10, 22, 22),
+      ]) {
+        await recordAlarmResponse(
+          repository: repository,
+          response: const AlarmResponse(
+            slotKey: 'repeat:0:1200:demo-lisinopril',
+            action: DoseAction.taken,
+          ),
+          now: actionAt,
+          eventId: 'action-$actionAt',
+        );
+      }
+      final snapshot = await _read(repository);
+      expect(snapshot.events.single.scheduledAt, DateTime(2026, 10, 21, 20));
+      expect(
+        snapshot.medications
+            .firstWhere((m) => m.id == 'demo-lisinopril')
+            .quantity,
+        19,
+      );
+    },
+  );
+
   test('Take on an OS alarm logs the dose and counts the pill', () async {
     final repository = await _demoRepository();
     final before = (await _read(repository)).medications

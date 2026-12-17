@@ -602,6 +602,18 @@ abstract class AppLocalizations {
   /// **'Rings at dose time until you take, snooze, or skip'**
   String get channelDescription;
 
+  /// No description provided for @alarmRenewalChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder coverage'**
+  String get alarmRenewalChannel;
+
+  /// No description provided for @alarmRenewalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Mamiro to refresh your upcoming reminders.'**
+  String get alarmRenewalBody;
+
   /// No description provided for @testNotificationBody.
   ///
   /// In en, this message translates to:
