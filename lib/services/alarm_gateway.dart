@@ -4,12 +4,14 @@ import 'package:mamiro/core/alarm_plan.dart';
 import 'package:mamiro/core/app_settings.dart';
 import 'package:mamiro/core/dose_event.dart';
 
+const testAlarmDuration = Duration(seconds: 30);
+
 @immutable
 final class AlarmAccess {
   const AlarmAccess({
     required this.notifications,
     this.exactTiming,
-    this.canRequestFullScreen = false,
+    this.fullScreen,
   });
 
   static const unknown = AlarmAccess(notifications: false);
@@ -19,7 +21,8 @@ final class AlarmAccess {
   /// Null where the platform has no separate exact-alarm switch.
   final bool? exactTiming;
 
-  final bool canRequestFullScreen;
+  /// Null where there is no separate full-screen alarm permission.
+  final bool? fullScreen;
 }
 
 /// A tap on a delivered alarm. A null [action] means the body was tapped.
@@ -34,11 +37,17 @@ final class AlarmResponse {
 /// The OS alarm scheduler. Implementations never throw; platform failures
 /// are logged and leave the previous schedule in place.
 abstract interface class AlarmGateway {
+  /// A test notification opened the app, including a cold launch.
+  Stream<void> get testAlarmOpens;
+
   /// Makes the OS schedule match [plan], replacing anything stale.
   Future<void> apply(AlarmPlan plan, AppSettings settings);
 
   /// Silences every delivered alarm once the in-app alarm takes over.
   Future<void> dismissDelivered();
+
+  /// Only the alarm overlay may cover Android's lock screen.
+  Future<void> setAlarmVisible(bool visible);
 
   Future<AlarmAccess> access();
 

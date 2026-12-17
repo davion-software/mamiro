@@ -15,9 +15,11 @@ import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
+import 'package:mamiro/services/serial_queue.dart';
 
 typedef AlarmResponseHandler = void Function(AlarmResponse response);
 
+const _alarmAccess = MethodChannel('mamiro/alarm_access');
 const _takeAction = 'take';
 const _snoozeAction = 'snooze';
 const _skipAction = 'skip';
@@ -36,41 +38,76 @@ const _alarmTone = UriAndroidNotificationSound(
 ///
 /// Android gets an insistent full-screen alarm notification scheduled with
 /// `setAlarmClock` when exact alarms are allowed. iOS gets a time-sensitive
-/// notification. Both carry Take, Snooze, and Skip actions.
+/// notification. Grouped alerts open Mamiro to choose the dose.
 final class LocalAlarmGateway implements AlarmGateway {
-  LocalAlarmGateway._(this._plugin, this._l10n)
-    : _formats = Formats(
-        _l10n,
-        use24h: PlatformDispatcher.instance.alwaysUse24HourFormat,
-      );
+  LocalAlarmGateway._(this._plugin, this._readFormats);
 
   final FlutterLocalNotificationsPlugin _plugin;
-  final AppLocalizations _l10n;
-  final Formats _formats;
-  Future<void> _pending = Future.value();
+  final Formats Function() _readFormats;
+
+  static Formats _systemFormats() => Formats(
+    platformLocalizations(),
+    use24h: PlatformDispatcher.instance.alwaysUse24HourFormat,
+  );
+
+  // Every call that cancels or schedules goes through here. A dismissal that
+  // listed a delivered alarm must not cancel it after a sync has already
+  // rescheduled that id, or a snooze would be lost.
+  final _queue = SerialQueue('alarms.chain');
+
+  // Buffer an initial open until the provider tree has subscribed.
+  final _testOpens = StreamController<void>();
+
+  @override
+  Stream<void> get testAlarmOpens => _testOpens.stream;
 
   static Future<LocalAlarmGateway> create({
     required AlarmResponseHandler onResponse,
+    bool readLaunch = false,
+    Formats Function() readFormats = _systemFormats,
     required DidReceiveBackgroundNotificationResponseCallback
     onBackgroundResponse,
   }) async {
     final plugin = FlutterLocalNotificationsPlugin();
-    final l10n = platformLocalizations();
+    final l10n = readFormats().l10n;
+    final gateway = LocalAlarmGateway._(plugin, readFormats);
+    void receive(NotificationResponse response) {
+      final decoded = decodeAlarmResponse(response);
+      if (decoded == null) return;
+      if (decoded.slotKey == testAlarmSlotKey) {
+        if (response.actionId == null || response.actionId!.isEmpty) {
+          gateway._testOpens.add(null);
+          unawaited(
+            gateway._serial(
+              'alarms.dismiss_test',
+              () => plugin.cancel(id: _testNotificationId),
+            ),
+          );
+        }
+        return;
+      }
+      onResponse(decoded);
+    }
+
     // Background isolates have no localization delegates to load these.
-    await initializeDateFormatting(l10n.localeName);
+    await initializeDateFormatting();
     try {
       await plugin.initialize(
         settings: _initializationSettings(l10n),
-        onDidReceiveNotificationResponse: (response) {
-          final decoded = decodeAlarmResponse(response);
-          if (decoded != null) onResponse(decoded);
-        },
+        onDidReceiveNotificationResponse: receive,
         onDidReceiveBackgroundNotificationResponse: onBackgroundResponse,
       );
+      if (readLaunch) {
+        final launch = await plugin.getNotificationAppLaunchDetails();
+        final response = launch?.notificationResponse;
+        if (launch?.didNotificationLaunchApp == true && response != null) {
+          receive(response);
+        }
+      }
     } on PlatformException catch (error, stack) {
       logUnexpected('mamiro.alarms', 'alarms.initialize', error, stack);
     }
-    return LocalAlarmGateway._(plugin, l10n);
+    return gateway;
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -85,15 +122,11 @@ final class LocalAlarmGateway implements AlarmGateway {
 
   @override
   Future<void> apply(AlarmPlan plan, AppSettings settings) {
-    // Serialize so overlapping syncs cannot interleave cancels and schedules.
-    final next = _pending.then(
-      (_) => _guard('alarms.apply', () => _apply(plan, settings)),
-    );
-    // An unexpected failure must not wedge every later sync behind it.
-    _pending = next.catchError(
-      unexpectedLogger('mamiro.alarms', 'alarms.chain'),
-    );
-    return next;
+    return _serial('alarms.apply', () => _apply(plan, settings));
+  }
+
+  Future<void> _serial(String operation, Future<void> Function() body) {
+    return _queue.run(() => _guard(operation, body));
   }
 
   Future<void> _apply(AlarmPlan plan, AppSettings settings) async {
@@ -121,24 +154,37 @@ final class LocalAlarmGateway implements AlarmGateway {
       }
     }
     if (plan.upcoming.isEmpty) return;
+    // System preferences can change without restarting the process.
+    final formats = _readFormats();
+    final l10n = formats.l10n;
     final mode = await _scheduleMode();
     for (final alarm in plan.upcoming) {
       final id = alarmNotificationId(alarm.slotKey);
-      final payload = _payloadFor(alarm, settings, mode, _l10n.localeName);
+      final payload = _payloadFor(alarm, settings, mode, formats);
       if (!cancelled.contains(id) && pendingPayloads[id] == payload) continue;
       final medication = alarm.slot.medication;
       await _plugin.zonedSchedule(
         id: id,
-        title: _l10n.alarmNotificationTitle(medication.name),
-        body: [
-          if (medication.dosage.isNotEmpty) medication.dosage,
-          _formats.clock(alarm.slot.scheduledAt),
-          if (medication.notes.isNotEmpty) medication.notes,
-        ].join(' · '),
+        title: alarm.grouped
+            ? l10n.alarmGroupTitle(
+                alarm.others.length + 1,
+                formats.clock(alarm.slot.scheduledAt),
+              )
+            : l10n.alarmNotificationTitle(medication.name),
+        body: alarm.grouped
+            ? [
+                medication.name,
+                for (final slot in alarm.others) slot.medication.name,
+              ].join(', ')
+            : [
+                if (medication.dosage.isNotEmpty) medication.dosage,
+                formats.clock(alarm.slot.scheduledAt),
+                if (medication.notes.isNotEmpty) medication.notes,
+              ].join(' · '),
         payload: payload,
         // An absolute instant: DST and day boundaries were resolved locally.
         scheduledDate: tz.TZDateTime.from(alarm.fireAt, tz.UTC),
-        notificationDetails: _details(alarm, settings),
+        notificationDetails: _details(alarm, settings, l10n),
         androidScheduleMode: mode,
       );
     }
@@ -146,7 +192,8 @@ final class LocalAlarmGateway implements AlarmGateway {
 
   @override
   Future<void> scheduleTest(DateTime at, AppSettings settings) {
-    return _guard('alarms.test', () async {
+    return _serial('alarms.test', () async {
+      final l10n = _readFormats().l10n;
       final alarm = PlannedAlarm(
         slot: DoseSlot(
           medication: const Medication.sample(),
@@ -158,11 +205,11 @@ final class LocalAlarmGateway implements AlarmGateway {
       );
       await _plugin.zonedSchedule(
         id: _testNotificationId,
-        title: _l10n.alarmTestLabel,
-        body: _l10n.testNotificationBody,
+        title: l10n.alarmTestLabel,
+        body: l10n.testNotificationBody,
         payload: testAlarmSlotKey,
         scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-        notificationDetails: _details(alarm, settings),
+        notificationDetails: _details(alarm, settings, l10n),
         androidScheduleMode: await _scheduleMode(),
       );
     });
@@ -179,12 +226,21 @@ final class LocalAlarmGateway implements AlarmGateway {
 
   @override
   Future<void> dismissDelivered() {
-    return _guard('alarms.dismiss', () async {
+    return _serial('alarms.dismiss', () async {
       for (final active in await _plugin.getActiveNotifications()) {
         final id = active.id;
         if (id != null) await _plugin.cancel(id: id);
       }
     });
+  }
+
+  @override
+  Future<void> setAlarmVisible(bool visible) async {
+    if (_android == null) return;
+    await _guard(
+      'alarms.lock_screen',
+      () => _alarmAccess.invokeMethod<void>('setAlarmVisible', visible),
+    );
   }
 
   @override
@@ -197,7 +253,9 @@ final class LocalAlarmGateway implements AlarmGateway {
         access = AlarmAccess(
           notifications: await android.areNotificationsEnabled() ?? false,
           exactTiming: await android.canScheduleExactNotifications() ?? false,
-          canRequestFullScreen: true,
+          fullScreen: await _alarmAccess.invokeMethod<bool>(
+            'canUseFullScreenIntent',
+          ),
         );
       } else if (ios != null) {
         final options = await ios.checkPermissions();
@@ -236,41 +294,57 @@ final class LocalAlarmGateway implements AlarmGateway {
     });
   }
 
-  NotificationDetails _details(PlannedAlarm alarm, AppSettings settings) {
-    final channel = _channelFor(settings, _l10n);
+  NotificationDetails _details(
+    PlannedAlarm alarm,
+    AppSettings settings,
+    AppLocalizations l10n,
+  ) {
+    final channel = _channelFor(settings, l10n);
+    final test = alarm.slot.isTest;
+    final actionable = !test && !alarm.grouped;
     return NotificationDetails(
       android: AndroidNotificationDetails(
         channel.id,
         channel.name,
-        channelDescription: _l10n.channelDescription,
+        channelDescription: l10n.channelDescription,
         icon: 'ic_stat_mamiro',
         importance: Importance.max,
         priority: Priority.max,
         category: AndroidNotificationCategory.alarm,
+        // Let each alarm alert independently, even when Android would
+        // otherwise put a demo and an actual dose in one silent group.
+        groupKey: test
+            ? 'mamiro.test'
+            : 'mamiro.dose.${alarmNotificationId(alarm.slotKey)}',
         visibility: NotificationVisibility.public,
         fullScreenIntent: true,
-        autoCancel: false,
+        autoCancel: test,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         playSound: settings.sound,
         sound: settings.sound ? _alarmTone : null,
         enableVibration: settings.vibration,
         vibrationPattern: settings.vibration ? _vibrationPattern : null,
-        additionalFlags: settings.sound
+        additionalFlags: settings.sound && !test
             ? Int32List.fromList(const [_flagInsistent])
             : null,
-        when: alarm.slot.scheduledAt.millisecondsSinceEpoch,
-        timeoutAfter: alarm.silenceAt.difference(alarm.fireAt).inMilliseconds,
-        actions: [
-          AndroidNotificationAction(_takeAction, _l10n.takeAction),
-          AndroidNotificationAction(
-            _snoozeAction,
-            _l10n.alarmSnooze(settings.snoozeMinutes),
-          ),
-          AndroidNotificationAction(_skipAction, _l10n.skipAction),
-        ],
+        // A snooze is a fresh alert. Keep the original dose time in the body.
+        when: alarm.fireAt.millisecondsSinceEpoch,
+        timeoutAfter: test
+            ? testAlarmDuration.inMilliseconds
+            : alarm.silenceAt.difference(alarm.fireAt).inMilliseconds,
+        actions: !actionable
+            ? null
+            : [
+                AndroidNotificationAction(_takeAction, l10n.takeAction),
+                AndroidNotificationAction(
+                  _snoozeAction,
+                  l10n.alarmSnooze(settings.snoozeMinutes),
+                ),
+                AndroidNotificationAction(_skipAction, l10n.skipAction),
+              ],
       ),
       iOS: DarwinNotificationDetails(
-        categoryIdentifier: _iosCategory,
+        categoryIdentifier: actionable ? _iosCategory : null,
         threadIdentifier: 'dose_alarms',
         interruptionLevel: InterruptionLevel.timeSensitive,
         // The plugin only attaches the default sound when this is set.
@@ -308,19 +382,22 @@ String _payloadFor(
   PlannedAlarm alarm,
   AppSettings settings,
   AndroidScheduleMode mode,
-  String localeName,
+  Formats formats,
 ) {
   final medication = alarm.slot.medication;
   return [
     alarm.slotKey,
-    localeName,
+    formats.l10n.localeName,
+    formats.use24h,
     alarm.fireAt.millisecondsSinceEpoch,
     _channelFor(settings).id,
     settings.snoozeMinutes,
     mode.name,
+    'v3', // Replace pending alerts with stale timestamps and grouping.
     medication.name,
     medication.dosage,
     medication.notes,
+    for (final other in alarm.others) ...[other.id, other.medication.name],
   ].join(_payloadSeparator);
 }
 

@@ -12,7 +12,15 @@ const maxScheduledAlarms = 48;
 
 @immutable
 final class PlannedAlarm {
-  const PlannedAlarm({required this.slot, required this.fireAt});
+  const PlannedAlarm({
+    required this.slot,
+    required this.fireAt,
+    this.others = const [],
+  });
+
+  /// Only doses with the same original time AND reminder instant can share an alert.
+  final List<DoseSlot> others;
+  bool get grouped => others.isNotEmpty;
 
   final DoseSlot slot;
   final DateTime fireAt;
@@ -45,7 +53,7 @@ AlarmPlan planAlarms({
 }) {
   final eventsBySlot = indexEventsBySlot(events);
   final until = now.add(horizon);
-  final upcoming = <PlannedAlarm>[];
+  final batches = <(DateTime, DateTime), List<DoseSlot>>{};
   final ringing = <String>{};
   final days = horizon.inDays + 1;
   // Start yesterday so late-evening doses still ringing after midnight count.
@@ -71,10 +79,23 @@ AlarmPlan planAlarms({
         continue;
       }
       if (!fireAt.isBefore(slot.scheduledAt.add(missAfter))) continue;
-      upcoming.add(PlannedAlarm(slot: slot, fireAt: fireAt));
+      (batches[(slot.scheduledAt, fireAt)] ??= []).add(slot);
     }
   }
-  upcoming.sort((a, b) => a.fireAt.compareTo(b.fireAt));
+  final upcoming =
+      [
+        for (final batch in batches.entries)
+          PlannedAlarm(
+            slot: batch.value.first,
+            fireAt: batch.key.$2,
+            others: List.unmodifiable(batch.value.skip(1)),
+          ),
+      ]..sort((a, b) {
+        final order = a.fireAt.compareTo(b.fireAt);
+        return order != 0
+            ? order
+            : a.slot.scheduledAt.compareTo(b.slot.scheduledAt);
+      });
   return AlarmPlan(
     upcoming: upcoming.take(limit).toList(growable: false),
     ringingSlotKeys: ringing,

@@ -715,4 +715,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String earlyTakeBody(String time) {
     return 'Está programada a las $time.';
   }
+
+  @override
+  String alarmGroupTitle(int count, String time) {
+    return '$count tomas de las $time';
+  }
 }
