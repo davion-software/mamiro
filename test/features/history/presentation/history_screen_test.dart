@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mamiro/core/dose_event.dart';
 import 'package:mamiro/core/result.dart';
@@ -9,6 +10,7 @@ import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
 import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/repository.dart';
+import 'package:mamiro/features/history/presentation/widgets/week_summary.dart';
 
 import '../../../support/pump_mamiro.dart';
 
@@ -21,6 +23,39 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // Use the app's text metrics when checking how many doses fit on screen.
   setUpAll(loadMamiroFonts);
+
+  testWidgets('Spanish date and headings fit at maximum iOS text size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMamiro(
+      tester,
+      demo: const [],
+      locale: const Locale('es'),
+      size: const Size(390, 844),
+      at: DateTime(2026, 12, 16, 15),
+    );
+    await _openHistory(tester, spanish: true);
+    final range = tester.renderObject<RenderParagraph>(
+      find.text('10 – 16 de diciembre'),
+    );
+    expect(range.didExceedMaxLines, isFalse);
+    final title = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byType(WeekSummary),
+        matching: find.text('Historial'),
+      ),
+    );
+    final boxes = title.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 'Historial'.length),
+    );
+    expect(boxes.map((box) => box.top).toSet(), hasLength(1));
+    await tester.tap(find.byTooltip('Ajustes'));
+    await pumpAppFrames(tester);
+    expect(find.text('Avisos activos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'selecting a day shows all five doses grouped by scheduled time',

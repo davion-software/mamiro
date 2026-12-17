@@ -40,6 +40,7 @@ void main() {
       'ALTER TABLE dose_events DROP COLUMN inventory_debited',
     );
     await current.customStatement('ALTER TABLE settings DROP COLUMN theme');
+    await current.customStatement('DROP TABLE schedule_changes');
     await current.customStatement('PRAGMA user_version = 1');
     await current.close();
 
@@ -97,6 +98,7 @@ void main() {
       await db.customStatement(
         'ALTER TABLE dose_events DROP COLUMN inventory_debited',
       );
+      await db.customStatement('DROP TABLE schedule_changes');
       await db.customStatement('PRAGMA user_version = 2');
       await db.close();
 

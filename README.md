@@ -25,6 +25,8 @@
 
 **History** shows the last seven days, a streak and a log of recent actions. Tap a date to see its timeline. The weekly percentage counts taken doses out of all taken, skipped and missed doses. Pending doses stay out of the calculation.
 
+When you edit a time or weekday, Mamiro keeps the schedule that applied to earlier doses. Removing a reminder during its two-hour window cancels the pending dose. Completed, skipped and already missed doses keep their outcomes. For installations upgraded from schema v3 or earlier, Mamiro can recover explicit log entries, but it cannot reconstruct schedules that older releases overwrote.
+
 ## Try Mamiro
 
 <p align="center">
@@ -43,9 +45,17 @@ These screenshots show the Flutter interface with sample data. Select any image 
 > [!WARNING]
 > **Settings → Advanced → Restore demo cabinet** replaces your medicines and deletes your dose history. Use it on a test device. **Clear all data** removes the cabinet and history and resets preferences. Both actions require confirmation and cannot be undone.
 
+## Local data and privacy
+
+Mamiro stores the cabinet in a private SQLite database. The app asks iOS to exclude its Application Support directory from backup. Data protection allows notification actions after the first unlock following a restart. On Android, the app disables backup and excludes its data from cloud backup and device transfer. Do not rely on a phone backup to restore the cabinet after reinstalling or changing devices.
+
+Medication notes stay inside Mamiro. Reminder text can still show medication names and dosages. Check the phone’s notification preview and lock-screen settings if other people can see the device. Clearing the cabinet also removes schedule changes and any leftover copy from the old preferences store. These settings do not delete backups made by earlier releases.
+
 ## Reminders
 
-Mamiro schedules up to 48 local alarms for the next seven days. It refreshes the schedule on app open and when medicines, dose records or preferences change. Only doses with the same original time and reminder time share a notification.
+The phone repeats daily and weekly reminders at local clock times, even when Mamiro stays closed for more than a week. Only doses with the same original time and reminder time share a notification. Snoozing creates a separate one-time reminder and leaves the regular schedule in place.
+
+Mamiro refreshes reminders on launch, on resume, after notification actions and when medicines, dose records or preferences change. Reopen Mamiro after changing time zones. If you log a dose early, Mamiro uses dated alerts for the affected weekday until the schedule refreshes, covering up to eight more weeks. The app reserves space for 60 dose requests on iOS and 450 on Android. If a schedule needs more space or includes a temporary exception, Mamiro schedules a reminder to reopen the app before coverage runs out.
 
 | Situation | What happens |
 | --- | --- |
@@ -54,7 +64,7 @@ Mamiro schedules up to 48 local alarms for the next seven days. It refreshes the
 | Two hours after the scheduled time | An unresolved dose becomes missed. You can still record it as taken or skipped. |
 | A medicine is removed | Its reminders stop. Recorded outcomes and previous misses remain in History. |
 
-While the app is open, the in-app alarm takes over and silences delivered notifications. With the app closed, single-dose notifications offer **Take**, **Snooze** and **Skip**. Grouped notifications open Mamiro for review.
+While the app is open, the in-app alarm silences delivered notifications and plays Mamiro’s chime every two seconds when sound is enabled. Android uses the alarm volume and iOS respects Silent mode. With the app closed, single-dose notifications offer **Take**, **Snooze** and **Skip**. Grouped notifications open Mamiro for review.
 
 - **Android** uses exact alarms when permitted. Check **Settings → Alarm access** for exact timing and full-screen access. Without exact timing, delivery can be delayed. Only the alarm can cover the lock screen. Reminders are rescheduled after a reboot.
 - **iOS** uses local notifications and requests Time Sensitive delivery. System permissions, Focus and sound settings affect delivery. The full-screen alarm appears inside Mamiro.

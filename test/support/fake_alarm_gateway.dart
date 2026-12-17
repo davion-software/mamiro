@@ -8,6 +8,9 @@ final class FakeAlarmGateway implements AlarmGateway {
   });
 
   @override
+  int get scheduleCapacity => maxScheduledAlarms;
+
+  @override
   Stream<void> testAlarmOpens = const Stream.empty();
 
   AlarmAccess grantedAccess;

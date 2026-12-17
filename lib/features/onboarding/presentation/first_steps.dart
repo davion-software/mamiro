@@ -83,7 +83,10 @@ final class FirstSteps extends ConsumerWidget {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(l.stepsDescription, style: t.bodyMedium),
+                          Text(
+                            context.notificationHelp(l.stepsDescription),
+                            style: t.bodyMedium,
+                          ),
                           const SizedBox(height: 10),
                           FilledButton.icon(
                             onPressed: enable,

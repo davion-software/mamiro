@@ -126,28 +126,60 @@ List<DoseSlot> slotsForDay({
   );
 }
 
+/// Walk backwards from the current rule to the rule in force at this
+/// minute. An edit that cancels a still-open dose cannot create a future
+/// miss. Times retained on the same weekday keep their original window.
+bool _expectedAt(Medication med, int minute, DateTime at) {
+  if (_beforeStart(med, at)) return false;
+  var active = med.timesMinutes.contains(minute) && _runsOnWeekday(med, at);
+  final changes = med.scheduleChanges[minute];
+  if (changes == null) return active;
+  for (final change in changes) {
+    if (!change.at.isAfter(at) || sameMinute(at, change.at)) break;
+    final previous = change.included(at.weekday);
+    if (!active && previous && change.at.isBefore(at.add(missAfter))) {
+      return false;
+    }
+    active = previous;
+  }
+  return active;
+}
+
+/// A pre-migration edit may have removed a logged time entirely. Recover
+/// explicit outcomes, without inferring any unlogged doses from them.
+Map<(String, DateTime), Set<int>> _loggedTimes(List<DoseEvent> events) {
+  final result = <(String, DateTime), Set<int>>{};
+  for (final event in events) {
+    if (event.action == DoseAction.snoozed) continue;
+    final at = event.scheduledAt;
+    (result[(event.medicationId, dateOnly(at))] ??= {}).add(
+      at.hour * 60 + at.minute,
+    );
+  }
+  return result;
+}
+
 List<DoseSlot> _slotsForDay({
   required List<Medication> medications,
   required Map<String, List<DoseEvent>> eventsBySlot,
+  Map<(String, DateTime), Set<int>> loggedTimes = const {},
   required DateTime day,
   required DateTime now,
 }) {
   final slots = <DoseSlot>[];
   for (final medication in medications) {
-    final scheduled = runsOn(medication, day);
-    for (final minutes in medication.timesMinutes) {
+    final times = {
+      ...medication.timesMinutes,
+      ...medication.scheduleChanges.keys,
+      ...?loggedTimes[(medication.id, day)],
+    };
+    for (final minutes in times) {
       final scheduledAt = combine(day, minutes);
       final slotEvents = eventsForSlot(
         eventsBySlot,
         medication.id,
         scheduledAt,
       );
-      // A medication created this afternoon cannot miss this morning's dose.
-      if ((!scheduled || _beforeStart(medication, scheduledAt)) &&
-          slotEvents.isEmpty) {
-        continue;
-      }
-      if (!scheduled && !_runsOnWeekday(medication, day)) continue;
       final snoozes = slotEvents.where(
         (event) => event.action == DoseAction.snoozed,
       );
@@ -158,6 +190,10 @@ List<DoseSlot> _slotsForDay({
                 event.action == DoseAction.skipped,
           )
           .firstOrNull;
+      if (resolution == null &&
+          !_expectedAt(medication, minutes, scheduledAt)) {
+        continue;
+      }
       // Freeze the outcome at deletion. An unresolved reminder must not turn
       // into a miss later. Explicit takes and skips remain in the log.
       final retired = medication.retiredAt;
@@ -168,7 +204,10 @@ List<DoseSlot> _slotsForDay({
       }
       slots.add(
         DoseSlot(
-          medication: medication,
+          medication:
+              resolution != null && resolution.medicationName != medication.name
+              ? medication.copyWith(name: resolution.medicationName)
+              : medication,
           scheduledAt: scheduledAt,
           status: statusFor(
             scheduledAt: scheduledAt,
@@ -268,10 +307,12 @@ int cleanStreak({
 }) {
   var streak = 0;
   final eventsBySlot = indexEventsBySlot(events);
+  final loggedTimes = _loggedTimes(events);
   for (var i = 0; i < 365; i++) {
     final slots = _slotsForDay(
       medications: medications,
       eventsBySlot: eventsBySlot,
+      loggedTimes: loggedTimes,
       day: DateTime(now.year, now.month, now.day - i),
       now: now,
     );
@@ -314,12 +355,14 @@ List<DaySummary> lastSevenDays({
 }) {
   final today = dateOnly(now);
   final eventsBySlot = indexEventsBySlot(events);
+  final loggedTimes = _loggedTimes(events);
   return List.generate(7, (index) {
     // Local calendar days can be 23 or 25 hours long.
     final day = DateTime(today.year, today.month, today.day - 6 + index);
     final slots = _slotsForDay(
       medications: medications,
       eventsBySlot: eventsBySlot,
+      loggedTimes: loggedTimes,
       day: day,
       now: now,
     );
