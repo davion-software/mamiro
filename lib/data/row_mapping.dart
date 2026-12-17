@@ -18,6 +18,7 @@ Medication medicationFromRow(
   MedicationRow row, {
   required List<int> timesMinutes,
   required List<int> daysOfWeek,
+  Map<int, List<ScheduleChange>> scheduleChanges = const {},
 }) {
   return Medication(
     id: row.id,
@@ -36,6 +37,7 @@ Medication medicationFromRow(
     daysOfWeek: daysOfWeek,
     quantity: row.quantity,
     refillThreshold: row.refillThreshold,
+    scheduleChanges: scheduleChanges,
     startsOn: localDateTime(row.createdAtUtcMs),
     retiredAt: switch (row.deletedAtUtcMs) {
       final int ms => localDateTime(ms),
