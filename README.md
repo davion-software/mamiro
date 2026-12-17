@@ -45,6 +45,12 @@ These screenshots show the Flutter interface with sample data. Select any image 
 > [!WARNING]
 > **Settings → Advanced → Restore demo cabinet** replaces your medicines and deletes your dose history. Use it on a test device. **Clear all data** removes the cabinet and history and resets preferences. Both actions require confirmation and cannot be undone.
 
+## Local data and privacy
+
+Mamiro stores the cabinet in a private SQLite database. The app asks iOS to exclude its Application Support directory from backup. Data protection allows notification actions after the first unlock following a restart. On Android, the app disables backup and excludes its data from cloud backup and device transfer. Do not rely on a phone backup to restore the cabinet after reinstalling or changing devices.
+
+Medication notes stay inside Mamiro. Reminder text can still show medication names and dosages. Check the phone’s notification preview and lock-screen settings if other people can see the device. Clearing the cabinet also removes schedule changes and any leftover copy from the old preferences store. These settings do not delete backups made by earlier releases.
+
 ## Reminders
 
 The phone repeats daily and weekly reminders at local clock times, even when Mamiro stays closed for more than a week. Only doses with the same original time and reminder time share a notification. Snoozing creates a separate one-time reminder and leaves the regular schedule in place.

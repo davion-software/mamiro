@@ -86,11 +86,11 @@ Future<void> _recordAlarmResponse(
 void _installErrorHandlers() {
   FlutterError.onError = (details) {
     try {
-      FlutterError.presentError(details);
+      if (kDebugMode) FlutterError.presentError(details);
       developer.log(
-        details.exceptionAsString(),
+        'framework error',
         name: 'mamiro.flutter',
-        error: details.exception,
+        error: details.exception.runtimeType.toString(),
         stackTrace: details.stack,
       );
       // Licensed error-handler swallow marker: // ignore: swallowed_catch
@@ -103,7 +103,7 @@ void _installErrorHandlers() {
       developer.log(
         'uncaught async error',
         name: 'mamiro.platform',
-        error: error,
+        error: error.runtimeType.toString(),
         stackTrace: stack,
       );
       if (kDebugMode) debugPrint('$error\n$stack');

@@ -156,11 +156,11 @@ final class LocalAlarmGateway implements AlarmGateway {
       await _plugin.cancel(id: id);
       cancelled.add(id);
     }
-    final pendingPayloads = <int, String?>{};
+    final pendingById = <int, PendingNotificationRequest>{};
     for (final pending in await _plugin.pendingNotificationRequests()) {
       if (pending.id == _testNotificationId) continue;
       if (upcomingIds.contains(pending.id)) {
-        pendingPayloads[pending.id] = pending.payload;
+        pendingById[pending.id] = pending;
       } else {
         await _plugin.cancel(id: pending.id);
       }
@@ -177,29 +177,35 @@ final class LocalAlarmGateway implements AlarmGateway {
       final id = alarmNotificationId(alarm.deliveryKey);
       final location = alarm.repeat == AlarmRepeat.once ? tz.UTC : zone;
       final payload = _payloadFor(alarm, settings, mode, formats, location);
-      if (!cancelled.contains(id) && pendingPayloads[id] == payload) continue;
       final medication = alarm.slot.medication;
+      final time = formats.clock(alarm.slot.scheduledAt);
+      final title = alarm.grouped
+          ? l10n.alarmGroupTitle(alarm.others.length + 1, time)
+          : l10n.alarmNotificationTitle(medication.name);
+      final body = alarm.grouped
+          ? [
+              medication.name,
+              for (final slot in alarm.others) slot.medication.name,
+            ].join(', ')
+          : [
+              if (medication.dosage.isNotEmpty) medication.dosage,
+              time,
+            ].join(' · ');
+      final pending = pendingById[id];
+      if (!cancelled.contains(id) &&
+          pending != null &&
+          pending.payload == payload &&
+          pending.title == title &&
+          pending.body == body) {
+        continue;
+      }
       // A snooze can expire while old requests are being removed. A single
       // expired or rejected request must not prevent the remaining repeats.
       try {
         await _plugin.zonedSchedule(
           id: id,
-          title: alarm.grouped
-              ? l10n.alarmGroupTitle(
-                  alarm.others.length + 1,
-                  formats.clock(alarm.slot.scheduledAt),
-                )
-              : l10n.alarmNotificationTitle(medication.name),
-          body: alarm.grouped
-              ? [
-                  medication.name,
-                  for (final slot in alarm.others) slot.medication.name,
-                ].join(', ')
-              : [
-                  if (medication.dosage.isNotEmpty) medication.dosage,
-                  formats.clock(alarm.slot.scheduledAt),
-                  if (medication.notes.isNotEmpty) medication.notes,
-                ].join(' · '),
+          title: title,
+          body: body,
           payload: payload,
           scheduledDate: tz.TZDateTime.from(alarm.fireAt, location),
           matchDateTimeComponents: switch (alarm.repeat) {
@@ -222,7 +228,7 @@ final class LocalAlarmGateway implements AlarmGateway {
     if (plan.renewAt case final at?) {
       final payload =
           '$_renewalKey|${at.millisecondsSinceEpoch}|${l10n.localeName}';
-      if (pendingPayloads[_renewalId] == payload) return;
+      if (pendingById[_renewalId]?.payload == payload) return;
       await _plugin.zonedSchedule(
         id: _renewalId,
         title: l10n.appTitle,
@@ -376,7 +382,7 @@ final class LocalAlarmGateway implements AlarmGateway {
         groupKey: test
             ? 'mamiro.test'
             : 'mamiro.dose.${alarmNotificationId(alarm.deliveryKey)}',
-        visibility: NotificationVisibility.public,
+        visibility: NotificationVisibility.private,
         fullScreenIntent: true,
         autoCancel: test,
         audioAttributesUsage: AudioAttributesUsage.alarm,
@@ -442,8 +448,8 @@ AlarmResponse? decodeAlarmResponse(NotificationResponse response) {
   );
 }
 
-/// The slot key followed by everything that shapes the scheduled alarm, so
-/// an unchanged pending alarm is left alone and a changed one is replaced.
+/// Keep free text out of action payloads. The OS already stores the visible
+/// title and body, which are compared separately when checking for changes.
 String _payloadFor(
   PlannedAlarm alarm,
   AppSettings settings,
@@ -451,7 +457,6 @@ String _payloadFor(
   Formats formats,
   tz.Location zone,
 ) {
-  final medication = alarm.slot.medication;
   return [
     alarm.deliveryKey,
     formats.l10n.localeName,
@@ -461,14 +466,8 @@ String _payloadFor(
     _channelFor(settings).id,
     settings.snoozeMinutes,
     mode.name,
-    'v4', // Local calendar rules and date-independent repeat identities.
-    medication.name,
-    medication.dosage,
-    medication.notes,
-    for (final other in alarm.others) ...[
-      other.medication.id,
-      other.medication.name,
-    ],
+    'v5', // Replace older notifications that contained notes.
+    alarm.grouped,
   ].join(_payloadSeparator);
 }
 
