@@ -38,4 +38,19 @@ jobs:
       - name: Test
         run: flutter test --test-randomize-ordering-seed random
       - name: Build Android release
-        run: flutter build apk --release
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/android-release.log"
+          for delay in 60 120 0; do
+            if flutter build apk --release 2>&1 | tee "$log"; then
+              exit 0
+            else
+              status=$?
+            fi
+            # Flutter retries after only 100 ms, too soon for Maven rate limits.
+            if (( delay == 0 )) || ! grep -Eq 'repo\.maven\.apache\.org/.*Received status code 429 ' "$log"; then
+              exit "$status"
+            fi
+            echo "::warning::Maven Central rate limited Gradle. Retrying in ${delay}s."
+            sleep "$delay"
+          done
