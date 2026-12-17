@@ -8,6 +8,20 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val tone by lazy { ForegroundAlarmTone(this) }
+    private var resumed = false
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+    }
+
+    override fun onPause() {
+        resumed = false
+        tone.stop()
+        super.onPause()
+    }
+
     @Suppress("DEPRECATION")
     private fun setAlarmVisible(visible: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -22,7 +36,25 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mamiro/alarm_access")
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "mamiro/alarm_tone")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> if (resumed) {
+                        try {
+                            tone.play()
+                        } catch (error: RuntimeException) {
+                            tone.stop()
+                            result.error("alarm_tone", error.message, null)
+                            return@setMethodCallHandler
+                        }
+                    }
+                    "stop" -> tone.stop()
+                    else -> return@setMethodCallHandler result.notImplemented()
+                }
+                result.success(null)
+            }
+        MethodChannel(messenger, "mamiro/alarm_access")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canUseFullScreenIntent" -> result.success(

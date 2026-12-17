@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mamiro/core/app_log.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_notifier.dart';
@@ -12,6 +11,7 @@ import 'package:mamiro/routing/app_router.dart';
 import 'package:mamiro/features/undo/undo_notice.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
+import 'package:mamiro/services/foreground_alarm_feedback.dart';
 import 'package:mamiro/theme/widgets/coral_chip.dart';
 import 'package:mamiro/theme/widgets/sky_background.dart';
 
@@ -22,7 +22,9 @@ final class AlarmOverlay extends ConsumerStatefulWidget {
   ConsumerState<AlarmOverlay> createState() => _AlarmOverlayState();
 }
 
-final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
+final class _AlarmOverlayState extends ConsumerState<AlarmOverlay>
+    with WidgetsBindingObserver {
+  final _feedback = ForegroundAlarmFeedback();
   Timer? _pulse;
   String? _activeAlarmId;
   // Subscribed once in initState and closed in dispose.
@@ -31,6 +33,7 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _alarmSubscription = ref.listenManual(
       alarmNotifierProvider,
       (previous, next) => _syncFeedback(next.value),
@@ -40,9 +43,19 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _alarmSubscription.close();
     _stopFeedback();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startFeedback();
+    } else {
+      _stopFeedback();
+    }
   }
 
   /// While this overlay rings on screen it replaces the OS alarms, including
@@ -72,42 +85,38 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
       );
     }
     _stopFeedback();
-    if (alarmId == null) return;
     _activeAlarmId = alarmId;
+    _startFeedback();
+  }
+
+  void _startFeedback() {
+    final alarmId = _activeAlarmId;
+    if (alarmId == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _activeAlarmId != alarmId) return;
-      _pingAndSchedule(alarmId);
+      if (_pulse == null) _pingAndSchedule(alarmId);
     });
   }
 
   void _pingAndSchedule(String alarmId) {
-    if (!mounted || _activeAlarmId != alarmId) return;
+    if (!mounted ||
+        _activeAlarmId != alarmId ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
     final alarm = ref.read(alarmNotifierProvider).value;
     if (alarm == null || alarm.sessionId != alarmId) {
       _stopFeedback();
       return;
     }
     if (!alarm.slot.isTest) _takeOverSystemAlarms();
-    if (alarm.settings.sound) {
-      unawaited(
-        SystemSound.play(SystemSoundType.alert)
-            .catchError(unexpectedLogger('mamiro.alarm', 'alarm.feedback')),
-      );
-    }
-    if (alarm.settings.vibration) {
-      unawaited(
-        HapticFeedback.heavyImpact().catchError(
-          unexpectedLogger('mamiro.alarm', 'alarm.feedback'),
-        ),
-      );
-    }
+    _feedback.pulse(alarm.settings);
     _pulse = Timer(const Duration(seconds: 2), () => _pingAndSchedule(alarmId));
   }
 
   void _stopFeedback() {
     _pulse?.cancel();
     _pulse = null;
-    _activeAlarmId = null;
+    _feedback.stop();
   }
 
   @override

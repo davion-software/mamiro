@@ -9,6 +9,9 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // Both native players use the same bundled chime.
+    sourceSets["main"].res.srcDir("../../assets/audio")
+
     compileOptions {
         // flutter_local_notifications schedules with java.time on older APIs.
         isCoreLibraryDesugaringEnabled = true
