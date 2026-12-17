@@ -257,6 +257,8 @@
   "channelVibrate": "Dose alarms (silent)",
   "channelQuiet": "Dose alarms (silent, no vibration)",
   "channelDescription": "Rings at dose time until you take, snooze, or skip",
+  "alarmRenewalChannel": "Reminder coverage",
+  "alarmRenewalBody": "Open Mamiro to refresh your upcoming reminders.",
   "testNotificationBody": "This is how Mamiro rings at dose time.",
   "cabinetTitle": "Cabinet",
   "cabinetCount": "{count, plural, =1{1 medication} other{{count} medications}}",
