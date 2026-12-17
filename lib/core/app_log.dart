@@ -8,7 +8,14 @@ void logUnexpected(
   Object error,
   StackTrace stack,
 ) {
-  developer.log(operation, name: name, error: error, stackTrace: stack);
+  // SQLite and platform exceptions may embed bound values or notification
+  // contents. Keep the failure type and call site, never the raw message.
+  developer.log(
+    operation,
+    name: name,
+    error: error.runtimeType.toString(),
+    stackTrace: stack,
+  );
 }
 
 void logFailure(String name, StorageFailure failure) {

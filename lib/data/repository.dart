@@ -117,6 +117,10 @@ final class MamiroRepository {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: true):
+        // An interruption between the import commit and cleanup must not
+        // leave an extra copy of the cabinet in preferences indefinitely.
+        final cleanup = await _removeLegacySnapshot();
+        if (cleanup case Err(:final failure)) return Err(failure);
         return const Ok(false);
       case Ok(value: false):
         break;
@@ -399,26 +403,36 @@ final class MamiroRepository {
 
   @useResult
   Future<Result<void, StorageFailure>> restoreDemo(DateTime now) {
-    return _write('cabinet.restore_demo', () {
-      return _database.transaction(() async {
-        await _wipeCabinet();
-        await (_database.delete(
-          _database.metadata,
-        )..where((row) => row.key.equals(_onboardingKey))).go();
-        for (final medication in demoCabinet()) {
-          await _writeMedication(medication, now);
-        }
-      });
+    return _reset('cabinet.restore_demo', () async {
+      await _wipeCabinet();
+      await (_database.delete(
+        _database.metadata,
+      )..where((row) => row.key.equals(_onboardingKey))).go();
+      for (final medication in demoCabinet()) {
+        await _writeMedication(medication, now);
+      }
     });
   }
 
   @useResult
   Future<Result<void, StorageFailure>> clearAll() {
-    return _write('cabinet.clear', () {
-      return _database.transaction(() async {
-        await _wipeCabinet();
-        await _writeSettings(AppSettings.defaults);
-      });
+    return _reset('cabinet.clear', () async {
+      await _wipeCabinet();
+      await _writeSettings(AppSettings.defaults);
+    });
+  }
+
+  Future<Result<void, StorageFailure>> _reset(
+    String operation,
+    Future<void> Function() replace,
+  ) async {
+    final cleanup = await _removeLegacySnapshot();
+    if (cleanup is Err<void, StorageFailure>) return cleanup;
+    return await _write(operation, () async {
+      await _database.transaction(replace);
+      // secure_delete clears deleted records. After commit, also ask SQLite
+      // to discard old WAL frames when there is no outstanding reader.
+      await _database.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
     });
   }
 
@@ -810,7 +824,10 @@ final class MamiroRepository {
     try {
       final preferences = _legacyPreferences ??=
           await SharedPreferences.getInstance();
-      await preferences.remove(legacySnapshotKey);
+      if (preferences.containsKey(legacySnapshotKey) &&
+          !await preferences.remove(legacySnapshotKey)) {
+        return const Err(StorageUnavailable());
+      }
       return const Ok(null);
     } on PlatformException catch (error, stack) {
       logUnexpected('mamiro.storage', 'legacy.remove.plugin', error, stack);

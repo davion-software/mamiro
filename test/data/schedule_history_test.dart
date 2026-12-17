@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -47,6 +48,41 @@ void main() {
     _ok(await repo.initialize(demo: [med], now: monday));
     return repo;
   }
+
+  test(
+    'reset removes private test text from the database and its idle WAL',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('mamiro-reset-');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/mamiro.sqlite');
+      final db = AppDatabase(NativeDatabase(file));
+      addTearDown(db.close);
+      const sentinel = 'private-test-marker-0456';
+      final repo = await cabinet(db);
+      _ok(await repo.upsertMedication(med.copyWith(notes: sentinel), monday));
+      final exists = await db.customSelect('PRAGMA secure_delete').getSingle();
+      expect(exists.read<int>('secure_delete'), 1);
+      _ok(await repo.flush());
+      expect(latin1.decode(await file.readAsBytes()), contains(sentinel));
+      _ok(await repo.clearAll());
+      for (final suffix in ['', '-wal', '-shm']) {
+        final part = File('${file.path}$suffix');
+        if (!part.existsSync()) continue;
+        expect(
+          latin1.decode(await part.readAsBytes()),
+          isNot(contains(sentinel)),
+          reason: suffix,
+        );
+      }
+      expect(
+        (await db.customSelect('PRAGMA integrity_check').getSingle())
+            .data
+            .values
+            .single,
+        'ok',
+      );
+    },
+  );
 
   test(
     'weekdays, times, adherence and recorded names survive multiple edits',
@@ -262,6 +298,25 @@ void main() {
       isEmpty,
     );
   });
+
+  test(
+    'reopening after interrupted import removes only the obsolete preference',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = await cabinet(db);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        MamiroRepository.legacySnapshotKey,
+        jsonEncode({'notes': 'private'}),
+      );
+      await prefs.setString('unrelated', 'keep');
+      expect(_ok(await repo.initialize()), isFalse);
+      expect(prefs.containsKey(MamiroRepository.legacySnapshotKey), isFalse);
+      expect(prefs.getString('unrelated'), 'keep');
+      expect((await _read(repo)).medications.single.id, med.id);
+    },
+  );
 }
 
 DoseSlot _slot(Medication med, DateTime at) =>

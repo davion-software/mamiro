@@ -240,6 +240,69 @@ void main() {
   });
 
   test(
+    'personal notes never reach the OS and visible edits still update alerts',
+    () async {
+      final requests = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(notifications, (call) async {
+        switch (call.method) {
+          case 'initialize':
+          case 'canScheduleExactNotifications':
+            return true;
+          case 'getActiveNotifications':
+            return <Object?>[];
+          case 'pendingNotificationRequests':
+            return [if (requests.isNotEmpty) requests.last];
+          case 'zonedSchedule':
+            requests.add(call.arguments! as Map<Object?, Object?>);
+          default:
+            fail('Unexpected call ${call.method}');
+        }
+        return null;
+      });
+      final gateway = await LocalAlarmGateway.create(
+        onResponse: (_) {},
+        onBackgroundResponse: onAlarmBackgroundResponse,
+      );
+      Future<void> schedule(Medication medication) async {
+        final slot = DoseSlot(
+          medication: medication,
+          scheduledAt: fireAt,
+          status: SlotStatus.later,
+        );
+        await gateway.apply(
+          AlarmPlan(
+            upcoming: [PlannedAlarm(slot: slot, fireAt: fireAt)],
+            ringingSlotKeys: const {},
+          ),
+          AppSettings.defaults,
+        );
+      }
+
+      final med = const Medication.sample().copyWith(
+        name: 'Example medicine',
+        dosage: '2 units',
+        notes: 'confidential note',
+      );
+      await schedule(med);
+      final request = requests.single;
+      expect(request.toString(), isNot(contains(med.notes)));
+      expect(request['payload'], isNot(contains(med.name)));
+      expect(request['payload'], isNot(contains(med.dosage)));
+      expect(request['title'], contains(med.name));
+      expect(request['body'], contains(med.dosage));
+      expect(
+        request['platformSpecifics'],
+        containsPair('visibility', NotificationVisibility.private.index),
+      );
+      await schedule(med.copyWith(notes: 'other confidential note'));
+      expect(requests, hasLength(1));
+      await schedule(med.copyWith(name: 'Edited medicine'));
+      expect(requests, hasLength(2));
+      expect(requests.last['title'], contains('Edited medicine'));
+    },
+  );
+
+  test(
     'test launch is buffered and test has no dose actions or looping sound',
     () async {
       final gateway = await LocalAlarmGateway.create(
