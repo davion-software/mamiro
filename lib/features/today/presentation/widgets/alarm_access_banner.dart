@@ -25,7 +25,7 @@ final class AlarmAccessBanner extends ConsumerWidget {
     final gateway = ref.read(alarmGatewayProvider);
     final issue = !access.notifications
         ? (
-            message: l10n.accessBannerNotifications,
+            message: context.notificationHelp(l10n.accessBannerNotifications),
             action: l10n.accessBannerEnable,
             background: colors.dangerContainer,
             foreground: colors.danger,

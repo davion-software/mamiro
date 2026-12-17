@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:mamiro/core/medication.dart';
@@ -11,6 +10,12 @@ export 'package:mamiro/l10n/app_localizations.dart';
 
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
+
+  // iOS can restore the last Settings page instead of the requested pane.
+  String notificationHelp(String fallback) =>
+      defaultTargetPlatform == TargetPlatform.iOS
+      ? l10n.iosNotificationHelp
+      : fallback;
 
   /// Locale-aware dates and times that honor the system 24-hour setting.
   Formats get formats => Formats(

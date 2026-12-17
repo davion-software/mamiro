@@ -239,11 +239,38 @@ void main() {
     await _tap(tester, 'Advanced');
     expect(find.text('Restore demo cabinet'), findsOneWidget);
     await _tap(tester, 'Clear all data');
-    expect(find.text('Clear this device?'), findsOneWidget);
+    expect(find.text('Delete Mamiro data?'), findsOneWidget);
     await _tap(tester, 'Cancel');
     await tester.tap(find.byTooltip('Meds'));
     await pumpAppFrames(tester);
     expect(find.text('4 medications'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Spanish test alarm uses a localized sample in an empty cabinet',
+    (tester) async {
+      await pumpMamiro(tester, demo: const [], locale: const Locale('es'));
+      await tester.tap(find.byTooltip('Ajustes'));
+      await pumpAppFrames(tester);
+      await _tap(tester, 'Probar');
+      await _tap(tester, 'Probar alarma ahora');
+      expect(find.text('Dosis de ejemplo'), findsOneWidget);
+      expect(find.text('Test alarm'), findsNothing);
+      await _tap(tester, 'Finalizar prueba');
+    },
+  );
+
+  testWidgets('Spanish deletion dialog names Mamiro and can be cancelled', (
+    tester,
+  ) async {
+    await pumpMamiro(tester, locale: const Locale('es'));
+    await tester.tap(find.byTooltip('Ajustes'));
+    await pumpAppFrames(tester);
+    await _tap(tester, 'Avanzado');
+    await _tap(tester, 'Borrar todos los datos');
+    expect(find.text('¿Borrar los datos de Mamiro?'), findsOneWidget);
+    await _tap(tester, 'Cancelar');
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('Spanish compact layout keeps advanced settings above the nav', (

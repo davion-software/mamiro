@@ -25,6 +25,7 @@ final class AlarmState {
     required this.now,
     this.slots = const [],
     this.dueSlots = const [],
+    this.usesSample = false,
     this.actionFailure,
   });
 
@@ -38,6 +39,7 @@ final class AlarmState {
   final List<DoseSlot> dueSlots;
   final AppSettings settings;
   final DateTime now;
+  final bool usesSample;
   final StorageFailure? actionFailure;
 
   String get sessionId =>
@@ -115,6 +117,7 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
     DateTime now,
   ) {
     return AlarmState(
+      usesSample: medications.isEmpty,
       slot: DoseSlot(
         medication: medications.isEmpty
             ? const Medication.sample()
