@@ -107,7 +107,6 @@ final class _TodayContent extends StatelessWidget {
                   if (!state.hasMedications && state.failure == null) ...[
                     const SizedBox(height: 40),
                     EmptyState(
-                      icon: Icons.medication_outlined,
                       title: l10n.emptyCabinetTitle,
                       body: l10n.emptyCabinetBody,
                       actionLabel: l10n.addMedication,

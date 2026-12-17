@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/l10n/l10n.dart';
-import 'package:mamiro/theme/palette.dart';
+import 'package:mamiro/theme/mamiro_colors.dart';
 
 final class WeekdayPicker extends StatelessWidget {
   const WeekdayPicker({required this.days, required this.onToggle, super.key});
@@ -11,63 +10,34 @@ final class WeekdayPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final formats = context.formats;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        for (var weekday = 1; weekday <= 7; weekday++)
+        for (var day = 1; day <= 7; day++)
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: _DayChip(
-                label: context.formats.weekdayShort(weekday),
-                selected: days.contains(weekday),
-                onTap: () => onToggle(weekday),
+            child: Semantics(
+              selected: days.contains(day),
+              child: Tooltip(
+                message: formats.weekdayShort(day),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    padding: EdgeInsets.zero,
+                    shape: const CircleBorder(),
+                    backgroundColor: days.contains(day) ? c.accent : c.muted,
+                    foregroundColor: days.contains(day)
+                        ? c.onAccent
+                        : c.inkSoft,
+                  ),
+                  onPressed: () => onToggle(day),
+                  child: Text(formats.weekdayNarrow(day)),
+                ),
               ),
             ),
           ),
       ],
-    );
-  }
-}
-
-final class _DayChip extends StatelessWidget {
-  const _DayChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? context.colors.primary : context.colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? context.colors.primary : context.colors.outline,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: SizedBox(
-          height: 40,
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: MamiroPalette.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: selected ? context.colors.surface : context.colors.ink,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

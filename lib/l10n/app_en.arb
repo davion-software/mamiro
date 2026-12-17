@@ -105,11 +105,11 @@
       }
     }
   },
-  "restockField": "Pills added",
+  "restockField": "Pills to add",
   "restockConfirm": "Add",
   "cancel": "Cancel",
-  "emptyCabinetTitle": "Your cabinet is empty.",
-  "emptyCabinetBody": "Add what you take and Mamiro will ring at each dose.",
+  "emptyCabinetTitle": "Your first medication",
+  "emptyCabinetBody": "Add it to your cabinet and Mimo will remind you when it’s time.",
   "addMedication": "Add medication",
   "addShort": "Add",
   "nothingToday": "Nothing scheduled today.",
@@ -219,15 +219,8 @@
   "colorBlush": "Blush",
   "save": "Save",
   "deleteMedication": "Delete medication",
-  "deleteTitle": "Remove from the cabinet?",
-  "deleteBody": "{name} will leave Today and its alarms will stop. Past history is kept.",
-  "@deleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "deleteTitle": "Remove {name}?",
+  "deleteBody": "It will leave Today and its alarms will stop. Your history will be kept.",
   "delete": "Delete",
   "historyTitle": "Last 7 days",
   "historyTaken": "{taken} of {total} taken",
@@ -498,5 +491,70 @@
       }
     }
   },
-  "historyDayEmpty": "No doses were scheduled."
+  "historyDayEmpty": "No doses were scheduled.",
+  "cabinetCount": "{count, plural, =1{1 medication} other{{count} medications}}",
+  "@cabinetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinetSearch": "Search medications",
+  "cabinetNoMatches": "No matching medications",
+  "cabinetAll": "All medications",
+  "cabinetOthers": "Other medications",
+  "cabinetStockOk": "No refills needed",
+  "cabinetSortAscending": "Sort A to Z",
+  "cabinetSortDescending": "Sort Z to A",
+  "cabinetEdit": "Edit",
+  "cabinetFrequency": "Frequency",
+  "cabinetQuantity": "Quantity",
+  "restockPositive": "Enter a number greater than zero",
+  "medicationPreview": "Preview",
+  "editorSchedule": "Schedule",
+  "editorAppearance": "Shape and color",
+  "editorColor": "Color",
+  "editorExtras": "Inventory and notes",
+  "editorOptional": "Optional",
+  "editorApply": "Apply",
+  "editorSelectDays": "Choose days",
+  "editorAvailable": "Pills on hand",
+  "editorThreshold": "Refill at",
+  "editorQuantity": "{count, plural, =1{1 pill} other{{count} pills}}",
+  "@editorQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorRefillAt": "Refill at {count}",
+  "@editorRefillAt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorSave": "Save medication",
+  "restockTotal": "New total",
+  "addPills": "{count, plural, =1{Add 1 pill} other{Add {count} pills}}",
+  "increaseCount": "Add one pill",
+  "decreaseCount": "Subtract one pill",
+  "doseTime": "Dose time",
+  "@addPills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
