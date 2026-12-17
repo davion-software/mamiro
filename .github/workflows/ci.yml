@@ -37,5 +37,7 @@ jobs:
         run: flutter analyze --fatal-infos
       - name: Test
         run: flutter test --test-randomize-ordering-seed random
+      - name: Use Google's Maven Central mirror for Gradle
+        run: install -D -m 644 .github/ci/maven.init.gradle "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/maven.init.gradle"
       - name: Build Android release
         run: flutter build apk --release
