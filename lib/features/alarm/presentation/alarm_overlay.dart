@@ -3,15 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/core/app_log.dart';
-import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_notifier.dart';
+import 'package:mamiro/features/alarm/presentation/widgets/alarm_actions.dart';
+import 'package:mamiro/features/alarm/presentation/widgets/alarm_group_strip.dart';
+import 'package:mamiro/features/alarm/presentation/widgets/alarm_spotlight.dart';
+import 'package:mamiro/routing/app_router.dart';
+import 'package:mamiro/features/undo/undo_notice.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
 import 'package:mamiro/theme/widgets/coral_chip.dart';
-import 'package:mamiro/theme/widgets/coral_surface.dart';
-import 'package:mamiro/theme/widgets/pill_glyph.dart';
 import 'package:mamiro/theme/widgets/sky_background.dart';
 
 final class AlarmOverlay extends ConsumerStatefulWidget {
@@ -60,7 +61,7 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
   }
 
   void _syncFeedback(AlarmState? alarm) {
-    final alarmId = alarm?.slot.id;
+    final alarmId = alarm?.sessionId;
     if (alarmId == _activeAlarmId) return;
     if ((alarmId == null) != (_activeAlarmId == null)) {
       unawaited(
@@ -82,7 +83,7 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
   void _pingAndSchedule(String alarmId) {
     if (!mounted || _activeAlarmId != alarmId) return;
     final alarm = ref.read(alarmNotifierProvider).value;
-    if (alarm == null || alarm.slot.id != alarmId) {
+    if (alarm == null || alarm.sessionId != alarmId) {
       _stopFeedback();
       return;
     }
@@ -113,301 +114,128 @@ final class _AlarmOverlayState extends ConsumerState<AlarmOverlay> {
   Widget build(BuildContext context) {
     final alarm = ref.watch(alarmNotifierProvider).value;
     if (alarm == null) return const SizedBox.shrink();
-    final l10n = context.l10n;
-    final formats = context.formats;
-    final slot = alarm.slot;
-    final med = slot.medication;
-    final others = [
-      for (final other in alarm.dueSlots)
-        if (other.id != slot.id) other,
-    ];
-    final count = others.length + 1;
-    final notifier = ref.read(alarmNotifierProvider.notifier);
-    final actionFailure = alarm.actionFailure;
-    final detail = [
-      if (med.dosage.isNotEmpty) med.dosage,
-      if (med.notes.isNotEmpty) med.notes,
-    ].join(' · ');
-    final textTheme = Theme.of(context).textTheme;
-    // A Scaffold of its own so snack bars, such as Undo, show above the
-    // alarm and not only on the screen hidden behind it.
+    // The alarm covers the app router. Host its sheets here so they also
+    // cover dialogs or editors that were open when the alarm started.
+    return BlockSemantics(
+      child: HeroControllerScope.none(
+        child: Navigator(
+          key: ValueKey(alarm.sessionId),
+          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _AlarmPage(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _AlarmPage extends ConsumerStatefulWidget {
+  const _AlarmPage();
+
+  @override
+  ConsumerState<_AlarmPage> createState() => _AlarmPageState();
+}
+
+final class _AlarmPageState extends ConsumerState<_AlarmPage> {
+  late final ChildBackButtonDispatcher _back;
+
+  @override
+  void initState() {
+    super.initState();
+    _back =
+        ref
+            .read(routerProvider)
+            .backButtonDispatcher
+            .createChildBackButtonDispatcher()
+          ..addCallback(_closeSheet)
+          ..takePriority();
+  }
+
+  Future<bool> _closeSheet() async {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
+    return true;
+  }
+
+  @override
+  void dispose() {
+    _back.removeCallback(_closeSheet);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final alarm = ref.watch(alarmNotifierProvider).value;
+    if (alarm == null) return const SizedBox.shrink();
+    final actions = ref.read(alarmNotifierProvider.notifier);
+    final undoVisible = ref.watch(undoNoticeProvider)?.inline == false;
+    final reserve = undoVisible
+        ? 52 + MediaQuery.textScalerOf(context).scale(16)
+        : 0.0;
     return Scaffold(
-      backgroundColor: Colors.transparent,
       body: SkyBackground(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Column(
-              children: [
-                CoralChip(
-                  icon: Icons.notifications_active_outlined,
-                  label: slot.isTest
-                      ? l10n.alarmTestLabel
-                      : count > 1
-                      ? '${l10n.alarmDoseDue} · ${l10n.alarmCounter(1, count)}'
-                      : l10n.alarmDoseDue,
-                ),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _PillArt(slot: slot),
-                          const SizedBox(height: 24),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 330),
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: med.name),
-                                  if (detail.isNotEmpty)
-                                    TextSpan(
-                                      text: '\n$detail',
-                                      style: TextStyle(
-                                        color: context.colors.inkSoft,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0,
-                                        height: 1.6,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              textAlign: TextAlign.center,
-                              style: textTheme.displayMedium?.copyWith(
-                                fontSize: 38,
-                              ),
-                            ),
-                          ),
-                          if (others.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
-                              child: Text(
-                                l10n.alarmAlsoDue(
-                                  others
-                                      .map((other) => other.medication.name)
-                                      .join(', '),
-                                ),
-                                textAlign: TextAlign.center,
-                                style: textTheme.bodyMedium,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.colors.primary.withValues(alpha: 0.1),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final available = (box.maxHeight - reserve).clamp(
+                0.0,
+                box.maxHeight,
+              );
+              final compact = available < 700;
+              final reminder = alarm.slot.snoozeUntil != null;
+              final l10n = context.l10n;
+              return SingleChildScrollView(
+                key: ValueKey(alarm.slot.id),
+                padding: EdgeInsets.only(bottom: reserve),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: available),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      20,
+                      compact ? 6 : 16,
+                      20,
+                      compact ? 6 : 12,
+                    ),
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: context.colors.muted,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            child: Text(
-                              _lateness(l10n, slot, alarm.now),
-                              style: textTheme.labelLarge,
-                            ),
-                          ),
+                        CoralChip(
+                          icon: reminder
+                              ? Icons.snooze_rounded
+                              : Icons.notifications_active_outlined,
+                          label: alarm.slot.isTest
+                              ? l10n.alarmTestLabel
+                              : reminder
+                              ? l10n.alarmReminder
+                              : l10n.alarmDoseDue,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          formats.clock(slot.scheduledAt),
-                          style: textTheme.displayMedium?.copyWith(
-                            fontSize: 48,
-                          ),
+                        AlarmSpotlight(
+                          alarm: alarm,
+                          compact: compact,
+                          reduceArt: undoVisible,
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Column(
                           children: [
-                            Expanded(
-                              child: _RoundAction(
-                                icon: Icons.close,
-                                label: l10n.skipAction,
-                                onTap: () => notifier.skip(slot.id),
+                            if (alarm.grouped)
+                              AlarmGroupStrip(
+                                alarm: alarm,
+                                actions: actions,
+                                compact: compact,
                               ),
-                            ),
-                            Expanded(
-                              child: _RoundAction(
-                                icon: Icons.check,
-                                label: l10n.takeEarly,
-                                primary: true,
-                                onTap: () => notifier.take(slot.id),
-                              ),
-                            ),
-                            Expanded(
-                              child: _RoundAction(
-                                icon: Icons.snooze,
-                                label: l10n.alarmSnooze(
-                                  alarm.settings.snoozeMinutes,
-                                ),
-                                onTap: () => notifier.snooze(slot.id),
-                              ),
+                            AlarmActions(
+                              alarm: alarm,
+                              actions: actions,
+                              compact: compact,
                             ),
                           ],
                         ),
-                        if (count > 1)
-                          TextButton.icon(
-                            onPressed: notifier.takeAll,
-                            icon: const Icon(Icons.done_all, size: 18),
-                            label: Text(l10n.takeAll(count)),
-                          ),
-                        if (actionFailure != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(
-                              formats.storageFailure(actionFailure),
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: context.colors.danger,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _lateness(AppLocalizations l10n, DoseSlot slot, DateTime now) {
-    final late = now.difference(slot.scheduledAt).inMinutes;
-    if (slot.isTest || late < 1) return l10n.alarmOnTime;
-    if (late < 60) return l10n.alarmLateMinutes(late);
-    return l10n.alarmLateHours(late ~/ 60, late % 60);
-  }
-}
-
-/// The pill on a soft coral-to-sky tile, standing in for the reference's
-/// blurred photography.
-final class _PillArt extends StatelessWidget {
-  const _PillArt({required this.slot});
-
-  final DoseSlot slot;
-
-  @override
-  Widget build(BuildContext context) {
-    final med = slot.medication;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(44),
-        gradient: RadialGradient(
-          center: const Alignment(-0.35, -0.4),
-          radius: 1.1,
-          // Light enough that a coral or dark pill still stands out.
-          colors: [
-            context.colors.surface,
-            context.colors.accentContainer,
-            context.colors.bgBottom,
-          ],
-          stops: const [0, 0.5, 1],
-        ),
-        border: Border.all(color: context.colors.surface, width: 4),
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.accent.withValues(alpha: 0.3),
-            blurRadius: 30,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: SizedBox.square(
-        dimension: 168,
-        child: Center(
-          child: PillGlyph(shape: med.shape, color: med.color, size: 96),
-        ),
-      ),
-    );
-  }
-}
-
-final class _RoundAction extends StatelessWidget {
-  const _RoundAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.primary = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = primary ? 76.0 : 56.0;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 84,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: primary
-                        ? accentSurface(context.colors, shape: BoxShape.circle)
-                        : BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: context.colors.muted,
-                          ),
-                    child: SizedBox.square(
-                      dimension: size,
-                      child: Icon(
-                        icon,
-                        size: primary ? 34 : 24,
-                        color: primary
-                            ? context.colors.onAccent
-                            : context.colors.ink,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

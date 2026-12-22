@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:mamiro/core/app_log.dart';
@@ -9,6 +10,7 @@ import 'package:mamiro/core/dose_slot.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/schedule.dart';
+import 'package:mamiro/core/slot_group.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/features/undo/undo_notice.dart';
@@ -21,6 +23,7 @@ final class AlarmState {
     required this.slot,
     required this.settings,
     required this.now,
+    this.slots = const [],
     this.dueSlots = const [],
     this.actionFailure,
   });
@@ -28,15 +31,32 @@ final class AlarmState {
   /// The dose on screen.
   final DoseSlot slot;
 
-  /// Every dose due right now, [slot] first.
+  /// All doses at the active scheduled time, including completed and snoozed.
+  final List<DoseSlot> slots;
+
+  /// Only doses eligible for confirmation in this group.
   final List<DoseSlot> dueSlots;
   final AppSettings settings;
   final DateTime now;
   final StorageFailure? actionFailure;
 
-  AlarmState copyWith({StorageFailure? actionFailure}) {
+  String get sessionId =>
+      slot.isTest ? testAlarmSlotKey : minuteStamp(slot.scheduledAt);
+  bool get grouped => slots.length > 1;
+  DateTime get alertTime => slot.snoozeUntil ?? slot.scheduledAt;
+  int get lateMinutes => now.difference(alertTime).inMinutes;
+
+  bool sameReview(AlarmState other) => listEquals(_review, other._review);
+
+  List<(String, String, String)> get _review => [
+    for (final dose in dueSlots)
+      (dose.id, dose.medication.name, dose.medication.dosage),
+  ];
+
+  AlarmState copyWith({DoseSlot? selected, StorageFailure? actionFailure}) {
     return AlarmState(
-      slot: slot,
+      slot: selected ?? slot,
+      slots: slots,
       dueSlots: dueSlots,
       settings: settings,
       now: now,
@@ -47,6 +67,11 @@ final class AlarmState {
 
 final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
   Timer? _refreshTimer;
+  String? _selectedId;
+  bool _recording = false;
+  // Drift can refresh a watched query after a rollback. Keep the error
+  // attached to this dose until the next intent or a change of dose.
+  StorageFailure? _failure;
 
   @override
   AsyncValue<AlarmState?> build() {
@@ -65,8 +90,15 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
         third: results.$3,
         onErr: (_) => _storageUnavailable(),
         onOk: (medications, events, settings) {
-          if (testAlarm) return _testAlarm(medications, settings, now);
-          return _scheduledAlarm(medications, events, settings, now);
+          _armRefresh(medications, events, now);
+          final due = _dueAlarm(settings, medications, events, now);
+          if (!testAlarm) return due;
+          if (due == null) return _testAlarm(medications, settings, now);
+          // Real doses always preempt a test, even when both fire together.
+          scheduleMicrotask(() {
+            if (ref.mounted) ref.read(testAlarmProvider.notifier).stop();
+          });
+          return due;
         },
       );
     });
@@ -82,7 +114,6 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
     AppSettings settings,
     DateTime now,
   ) {
-    _cancelRefresh();
     return AlarmState(
       slot: DoseSlot(
         medication: medications.isEmpty
@@ -95,16 +126,6 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
       settings: settings,
       now: now,
     );
-  }
-
-  AlarmState? _scheduledAlarm(
-    List<Medication> medications,
-    List<DoseEvent> events,
-    AppSettings settings,
-    DateTime now,
-  ) {
-    _armRefresh(medications, events, now);
-    return _dueAlarm(settings, medications, events, now);
   }
 
   void _armRefresh(
@@ -130,90 +151,84 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
     _refreshTimer = null;
   }
 
-  void take(String slotId) {
-    unawaited(
-      _record(
-        slotId,
-        DoseAction.taken,
-      ).catchError(unexpectedLogger('mamiro.alarm', 'alarm.intent')),
-    );
-  }
-
-  /// Takes every dose that is due now, the one on screen included.
-  void takeAll() {
-    unawaited(
-      _takeAll().catchError(unexpectedLogger('mamiro.alarm', 'alarm.intent')),
-    );
-  }
-
-  Future<void> _takeAll() async {
+  void select(String slotId) {
     final alarm = state.value;
-    if (alarm == null || alarm.slot.isTest) return;
-    final now = ref.read(clockProvider).now();
-    final due = alarm.dueSlots;
-    for (final slot in due) {
-      final result = await ref
-          .read(mamiroRepositoryProvider)
-          .recordSlot(
-            slot: slot,
-            action: DoseAction.taken,
-            now: now,
-            eventId: ref.read(idGeneratorProvider)(),
-          );
-      if (!ref.mounted) return;
-      if (result case Err(:final failure)) {
-        logFailure('mamiro.alarm', failure);
-        state = AsyncData(alarm.copyWith(actionFailure: failure));
-        return;
-      }
+    if (alarm == null || _recording) return;
+    final next = alarm.dueSlots.where((s) => s.id == slotId).firstOrNull;
+    if (next == null) return;
+    _failure = null;
+    _selectedId = next.id;
+    state = AsyncData(alarm.copyWith(selected: next));
+  }
+
+  void take(String slotId) => _act(slotId, DoseAction.taken);
+  void skip(String slotId) => _act(slotId, DoseAction.skipped);
+  void snooze(String slotId) => _act(slotId, DoseAction.snoozed);
+
+  void takeAll(AlarmState reviewed) {
+    final current = state.value;
+    // Never silently extend an open confirmation to a newly due dose.
+    if (current == null ||
+        current.dueSlots.length < 2 ||
+        !current.sameReview(reviewed)) {
+      return;
     }
-    ref.read(undoNoticeProvider.notifier).recorded(due, DoseAction.taken);
+    _act(current.slot.id, DoseAction.taken, all: true);
   }
 
-  void skip(String slotId) {
-    unawaited(
-      _record(
-        slotId,
-        DoseAction.skipped,
-      ).catchError(unexpectedLogger('mamiro.alarm', 'alarm.intent')),
-    );
-  }
-
-  void snooze(String slotId) {
-    unawaited(
-      _record(
-        slotId,
-        DoseAction.snoozed,
-      ).catchError(unexpectedLogger('mamiro.alarm', 'alarm.intent')),
-    );
-  }
-
-  Future<void> _record(String slotId, DoseAction action) async {
+  void _act(String id, DoseAction action, {bool all = false}) {
     final alarm = state.value;
-    if (alarm == null || alarm.slot.id != slotId) return;
+    if (alarm == null || alarm.slot.id != id || _recording) return;
     if (alarm.slot.isTest) {
       ref.read(testAlarmProvider.notifier).stop();
       return;
     }
-    final result = await ref
-        .read(mamiroRepositoryProvider)
-        .recordSlot(
-          slot: alarm.slot,
-          action: action,
-          now: ref.read(clockProvider).now(),
-          eventId: ref.read(idGeneratorProvider)(),
-          snoozeMinutes: alarm.settings.snoozeMinutes,
-        );
+    _failure = null;
+    _recording = true;
+    unawaited(
+      _record(alarm, action, all: all)
+          .whenComplete(() {
+            _recording = false;
+          })
+          .catchError(unexpectedLogger('mamiro.alarm', 'alarm.intent')),
+    );
+  }
+
+  Future<void> _record(
+    AlarmState alarm,
+    DoseAction action, {
+    required bool all,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    final slots = all ? alarm.dueSlots : [alarm.slot];
+    final nextId = ref.read(idGeneratorProvider);
+    final repository = ref.read(mamiroRepositoryProvider);
+    final result = all
+        ? await repository.recordTakenGroup([
+            for (final slot in slots)
+              slot.toEvent(id: nextId(), at: now, action: action),
+          ])
+        : await repository.recordSlot(
+            slot: alarm.slot,
+            action: action,
+            now: now,
+            eventId: nextId(),
+            snoozeMinutes: alarm.settings.snoozeMinutes,
+          );
     if (!ref.mounted) return;
     switch (result) {
       case Ok():
-        // Snoozing brings the alarm back by itself, so it needs no Undo.
         if (action != DoseAction.snoozed) {
-          ref.read(undoNoticeProvider.notifier).recorded([alarm.slot], action);
+          ref.read(undoNoticeProvider.notifier).recorded(slots, action);
         }
       case Err(:final failure):
         logFailure('mamiro.alarm', failure);
-        state = AsyncData(alarm.copyWith(actionFailure: failure));
+        final current = state.value;
+        if (current != null && current.slot.id == alarm.slot.id) {
+          _selectedId = current.slot.id;
+          _failure = failure;
+          state = AsyncData(current.copyWith(actionFailure: failure));
+        }
     }
   }
 
@@ -223,20 +238,40 @@ final class AlarmNotifier extends Notifier<AsyncValue<AlarmState?>> {
     List<DoseEvent> events,
     DateTime now,
   ) {
-    final slots = slotsForDay(
-      medications: medications,
-      events: events,
-      day: now,
-      now: now,
-    );
-    final due = slots.where((slot) => slot.status == SlotStatus.due).toList();
-    if (due.isEmpty) return null;
-    return AlarmState(
-      slot: due.first,
-      dueSlots: due,
-      settings: settings,
-      now: now,
-    );
+    final index = indexEventsBySlot(events);
+    // Yesterday's late doses can still be within the two-hour window.
+    final slots = [
+      for (final day in [
+        if (now.hour < missAfter.inHours)
+          DateTime(now.year, now.month, now.day - 1),
+        now,
+      ])
+        ...slotsForDay(
+          medications: medications,
+          events: const [],
+          eventsBySlot: index,
+          day: day,
+          now: now,
+        ),
+    ];
+    for (final group in groupByTime(slots)) {
+      final due = group.slots.where((s) => s.status == SlotStatus.due).toList();
+      if (due.isEmpty) continue;
+      final selected = due.where((s) => s.id == _selectedId).firstOrNull;
+      if (selected == null) _failure = null;
+      _selectedId = selected?.id;
+      return AlarmState(
+        slot: selected ?? due.first,
+        actionFailure: _failure,
+        slots: List.unmodifiable(group.slots),
+        dueSlots: List.unmodifiable(due),
+        settings: settings,
+        now: now,
+      );
+    }
+    _selectedId = null;
+    _failure = null;
+    return null;
   }
 }
 

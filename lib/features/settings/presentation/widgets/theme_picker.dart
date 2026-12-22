@@ -2,94 +2,73 @@ import 'package:flutter/material.dart';
 import 'package:mamiro/core/theme_choice.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/theme/mamiro_colors.dart';
-import 'package:mamiro/theme/widgets/paper_card.dart';
 
-/// One row per theme, each previewed with its own background, primary, and
-/// accent, so people can compare before choosing.
 final class ThemePicker extends StatelessWidget {
-  const ThemePicker({
-    required this.selected,
-    required this.onChanged,
-    super.key,
-  });
+  const ThemePicker({required this.selected, super.key});
 
   final ThemeChoice selected;
-  final ValueChanged<ThemeChoice> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return PaperCard(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        children: [
-          for (final (index, choice) in ThemeChoice.values.indexed) ...[
-            if (index > 0)
-              Divider(
-                height: 1,
-                indent: 16,
-                endIndent: 16,
-                color: context.colors.line,
-              ),
-            _ThemeOption(
-              key: ValueKey(choice),
-              choice: choice,
-              selected: choice == selected,
-              onTap: () => onChanged(choice),
-            ),
-          ],
+    return Column(
+      children: [
+        for (final (index, choice) in ThemeChoice.values.indexed) ...[
+          if (index > 0)
+            Divider(height: 1, indent: 48, color: context.colors.line),
+          _ThemeOption(choice: choice, selected: choice == selected),
         ],
-      ),
+      ],
     );
   }
 }
 
 final class _ThemeOption extends StatelessWidget {
-  const _ThemeOption({
-    required this.choice,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
+  const _ThemeOption({required this.choice, required this.selected});
 
   final ThemeChoice choice;
   final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       selected: selected,
       button: true,
       child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              _Preview(palette: MamiroColors.of(choice)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.formats.theme(choice),
-                      style: textTheme.titleMedium,
-                    ),
-                    if (choice == ThemeChoice.fallback)
-                      Text(l10n.themeDefault, style: textTheme.bodySmall),
-                  ],
+        onTap: () => Navigator.pop(context, choice),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
+              children: [
+                ThemeSwatch(choice: choice),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.formats.theme(choice),
+                        style: text.labelLarge,
+                      ),
+                      if (choice == ThemeChoice.fallback)
+                        Text(context.l10n.themeDefault, style: text.bodySmall),
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? colors.primary : colors.outline,
-              ),
-            ],
+                const SizedBox(width: 8),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 22,
+                  color: selected ? colors.primary : colors.outline,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -97,50 +76,24 @@ final class _ThemeOption extends StatelessWidget {
   }
 }
 
-/// The theme in miniature: its sky, with a primary and an accent dot.
-final class _Preview extends StatelessWidget {
-  const _Preview({required this.palette});
+final class ThemeSwatch extends StatelessWidget {
+  const ThemeSwatch({required this.choice, super.key});
 
-  final MamiroColors palette;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.line),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [palette.bgTop, palette.bgBottom],
-        ),
-      ),
-      child: SizedBox(
-        width: 56,
-        height: 40,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _Dot(color: palette.primary),
-            const SizedBox(width: 6),
-            _Dot(color: palette.accent),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-final class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
+  final ThemeChoice choice;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: const SizedBox.square(dimension: 16),
+    final palette = MamiroColors.of(choice);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        for (final color in [palette.primary, palette.accent])
+          DecoratedBox(
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: const SizedBox.square(dimension: 16),
+          ),
+      ],
     );
   }
 }
