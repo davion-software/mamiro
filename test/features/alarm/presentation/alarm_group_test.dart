@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/data/app_database.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_overlay.dart';
 import 'package:mamiro/features/alarm/presentation/widgets/alarm_group_strip.dart';
 
+import '../../../support/fake_alarm_gateway.dart';
 import '../../../support/pump_mamiro.dart';
 
 Medication _med(String name, {int minute = 480}) => Medication(
@@ -34,6 +38,39 @@ Future<void> _tap(WidgetTester tester, String label) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadMamiroFonts);
+
+  testWidgets('Large Spanish test alarms show the full title and stop action', (
+    tester,
+  ) async {
+    final opens = StreamController<void>();
+    addTearDown(opens.close);
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    await pumpMamiro(
+      tester,
+      locale: const Locale('es'),
+      size: const Size(390, 844),
+      demo: [_med('Muestra A con un nombre muy largo')],
+      alarmGateway: FakeAlarmGateway()..testAlarmOpens = opens.stream,
+    );
+    opens.add(null);
+    await pumpAppFrames(tester);
+    final title = tester.renderObject<RenderParagraph>(
+      _alarm('Alarma de prueba'),
+    );
+    expect(title.didExceedMaxLines, isFalse);
+    final stop = _alarm('Finalizar prueba');
+    expect(stop.hitTestable(), findsOneWidget);
+    final initial = tester.getRect(stop);
+    expect(initial.bottom, lessThanOrEqualTo(844 - 34));
+    await tester.drag(_alarm('Alarma de prueba'), const Offset(0, -400));
+    await pumpAppFrames(tester);
+    expect(tester.getRect(stop), initial);
+    await _tap(tester, 'Finalizar prueba');
+    expect(stop, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'A returning snooze never gets added to a confirmation already open',

@@ -5,10 +5,16 @@ import 'package:mamiro/theme/widgets/coral_surface.dart';
 
 /// The coral pill that tags a screen, as in "Wednesday, August 26".
 final class CoralChip extends StatelessWidget {
-  const CoralChip({required this.label, this.icon, super.key});
+  const CoralChip({
+    required this.label,
+    this.icon,
+    this.multiline = false,
+    super.key,
+  });
 
   final String label;
   final IconData? icon;
+  final bool multiline;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +33,11 @@ final class CoralChip extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: multiline ? null : 1,
+                overflow: multiline
+                    ? TextOverflow.visible
+                    : TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: MamiroPalette.fontFamily,
                   fontWeight: FontWeight.w700,

@@ -37,6 +37,9 @@ final class AlarmResponse {
 /// The OS alarm scheduler. Implementations never throw; platform failures
 /// are logged and leave the previous schedule in place.
 abstract interface class AlarmGateway {
+  /// Number of dose requests after reserving space for non-dose alerts.
+  int get scheduleCapacity;
+
   /// A test notification opened the app, including a cold launch.
   Stream<void> get testAlarmOpens;
 

@@ -83,6 +83,29 @@ class MedicationDays extends Table {
   bool get isStrict => true;
 }
 
+/// Only changed times need an entry. The previous weekday mask is zero
+/// when this edit introduced the time. No patient text is copied here.
+@DataClassName('ScheduleChangeRow')
+class ScheduleChanges extends Table {
+  TextColumn get medicationId =>
+      text().references(Medications, #id, onDelete: KeyAction.cascade)();
+  IntColumn get changedAtUtcMs => integer()();
+  IntColumn get minutes => integer()();
+  IntColumn get previousWeekdays => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {medicationId, changedAtUtcMs, minutes};
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK (minutes BETWEEN 0 AND 1439)',
+    'CHECK (previous_weekdays BETWEEN 0 AND 127)',
+  ];
+
+  @override
+  bool get isStrict => true;
+}
+
 @DataClassName('DoseEventRow')
 class DoseEvents extends Table {
   TextColumn get id => text()();
@@ -138,6 +161,7 @@ class Settings extends Table {
     Medications,
     MedicationTimes,
     MedicationDays,
+    ScheduleChanges,
     DoseEvents,
     Settings,
   ],
@@ -146,7 +170,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +202,9 @@ final class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await migrator.addColumn(doseEvents, doseEvents.inventoryDebited);
       }
+      // v3 has only the last saved schedule. It remains the baseline until
+      // the first edit after migration. Never infer changes from stock updates.
+      if (from < 4) await migrator.createTable(scheduleChanges);
     },
     beforeOpen: (details) async {
       for (final pragma in databaseSetupPragmas) {

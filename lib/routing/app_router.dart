@@ -16,9 +16,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: Routes.today,
     errorBuilder: (context, state) {
       developer.log(
-        'route not found: ${state.uri}',
+        'route not found',
         name: 'mamiro.routing',
-        error: state.error,
+        error: state.error?.runtimeType.toString(),
       );
       return const ErrorScreen();
     },

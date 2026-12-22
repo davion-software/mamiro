@@ -7,17 +7,22 @@ import 'package:mamiro/theme/mamiro_colors.dart';
 final class SkyBackground extends StatelessWidget {
   const SkyBackground({required this.child, super.key});
 
+  // iOS reads the background brightness, Android reads the icon brightness.
+  static const systemUiStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     // The Android navigation bar blends into the bottom of the gradient.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
+      value: systemUiStyle.copyWith(
         systemNavigationBarColor: context.colors.bgBottom,
-        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: _gradient(context),
     );

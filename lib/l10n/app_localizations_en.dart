@@ -284,6 +284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmTestLabel => 'Test alarm';
 
   @override
+  String get alarmSampleDose => 'Sample dose';
+
+  @override
   String get alarmOnTime => 'Right on time';
 
   @override
@@ -324,6 +327,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get channelDescription =>
       'Rings at dose time until you take, snooze, or skip';
+
+  @override
+  String get alarmRenewalChannel => 'Reminder coverage';
+
+  @override
+  String get alarmRenewalBody =>
+      'Open Mamiro to refresh your upcoming reminders.';
 
   @override
   String get testNotificationBody => 'This is how Mamiro rings at dose time.';
@@ -648,6 +658,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsActive => 'Notifications enabled';
 
   @override
+  String get notificationsActiveShort => 'Alerts on';
+
+  @override
   String get enableNotifications => 'Enable notifications';
 
   @override
@@ -668,6 +681,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessNotifications => 'Notifications';
+
+  @override
+  String get iosNotificationHelp =>
+      'In Settings, find Mamiro and turn on notifications.';
 
   @override
   String get accessNotificationsHelp => 'Get alarms when the app is closed.';
@@ -760,11 +777,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreConfirm => 'Replace';
 
   @override
-  String get clearTitle => 'Clear this device?';
+  String get clearTitle => 'Delete Mamiro data?';
 
   @override
   String get clearBody =>
-      'This removes every medication and log from this phone. It cannot be undone.';
+      'This permanently deletes all medications and their history in Mamiro on this device.';
 
   @override
   String get clearConfirm => 'Clear all';

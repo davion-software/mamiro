@@ -31,6 +31,20 @@ enum PillColor {
   }
 }
 
+/// One bit per ISO weekday, Monday first. Zero means the time was absent.
+int weekdayMask(Iterable<int> days) =>
+    days.isEmpty ? 127 : days.fold(0, (mask, day) => mask | (1 << (day - 1)));
+
+@immutable
+final class ScheduleChange {
+  const ScheduleChange({required this.at, required this.previousWeekdays});
+
+  final DateTime at;
+  final int previousWeekdays;
+
+  bool included(int weekday) => previousWeekdays & (1 << (weekday - 1)) != 0;
+}
+
 @immutable
 final class Medication {
   const Medication({
@@ -44,6 +58,7 @@ final class Medication {
     required this.daysOfWeek,
     this.quantity,
     this.refillThreshold,
+    this.scheduleChanges = const {},
     this.startsOn,
     this.retiredAt,
   });
@@ -58,6 +73,10 @@ final class Medication {
   final List<int> daysOfWeek;
   final int? quantity;
   final int? refillThreshold;
+
+  /// Changes per minute of the day, most recent first. Only times changed
+  /// by the user have entries. The editor and future alarms use timesMinutes.
+  final Map<int, List<ScheduleChange>> scheduleChanges;
 
   /// First minute doses are expected. Earlier slots count only if logged.
   final DateTime? startsOn;
@@ -97,6 +116,7 @@ final class Medication {
       refillThreshold: clearQuantity
           ? null
           : (refillThreshold ?? this.refillThreshold),
+      scheduleChanges: scheduleChanges,
       startsOn: startsOn,
       retiredAt: retiredAt,
     );
