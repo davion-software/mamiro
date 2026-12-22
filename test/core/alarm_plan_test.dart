@@ -57,6 +57,44 @@ void main() {
     expect(plan.upcoming, hasLength(14));
   });
 
+  test('simultaneous doses use one scheduled notification before the cap', () {
+    final plan = planAlarms(
+      medications: [
+        _medication(id: 'b'),
+        _medication(id: 'a'),
+        _medication(id: 'c', times: [485]),
+      ],
+      events: const [],
+      now: now,
+      limit: 2,
+    );
+    expect(plan.upcoming.first.grouped, isTrue);
+    expect(plan.upcoming.first.slot.medication.id, 'a');
+    expect(plan.upcoming.first.others.single.medication.id, 'b');
+    expect(plan.upcoming.last.fireAt, DateTime(2026, 8, 26, 8, 5));
+  });
+
+  test(
+    'a snoozed dose cannot join another original schedule at the same instant',
+    () {
+      final at = DateTime(2026, 8, 26, 8, 10);
+      final plan = planAlarms(
+        medications: [
+          _medication(),
+          _medication(id: 'b', times: [490]),
+        ],
+        events: [
+          _event(DateTime(2026, 8, 26, 8), DoseAction.snoozed, snoozeUntil: at),
+        ],
+        now: DateTime(2026, 8, 26, 8, 2),
+      );
+      expect(plan.upcoming.where((a) => a.fireAt == at).map((a) => a.grouped), [
+        false,
+        false,
+      ]);
+    },
+  );
+
   test('a due dose rings instead of being rescheduled', () {
     final plan = planAlarms(
       medications: [_medication()],

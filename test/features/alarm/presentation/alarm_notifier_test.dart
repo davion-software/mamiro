@@ -8,7 +8,10 @@ import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/snapshot.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_notifier.dart';
+import 'package:mamiro/services/alarm_gateway.dart';
 import 'package:mamiro/services/app_providers.dart';
+
+import '../../../support/fake_alarm_gateway.dart';
 
 void main() {
   testWidgets('Alarm appears exactly when a scheduled dose becomes due', (
@@ -78,6 +81,7 @@ void main() {
   );
   final container = ProviderContainer(
     overrides: [
+      alarmGatewayProvider.overrideWithValue(FakeAlarmGateway()),
       clockProvider.overrideWithValue(appClock),
       currentMinuteProvider.overrideWithValue(AsyncData(start)),
       medicationsProvider.overrideWithValue(

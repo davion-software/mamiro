@@ -8,6 +8,7 @@ import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/schedule.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/providers.dart';
+import 'package:mamiro/services/alarm_gateway.dart';
 
 final clockProvider = Provider<Clock>(
   (ref) => throw UnimplementedError('Override clockProvider in bootstrap'),
@@ -53,12 +54,31 @@ final doseEventsProvider =
     });
 
 final class TestAlarmNotifier extends Notifier<bool> {
+  Timer? _expiry;
+
   @override
-  bool build() => false;
+  bool build() {
+    final opens = ref
+        .watch(alarmGatewayProvider)
+        .testAlarmOpens
+        .listen((_) => start());
+    ref.onDispose(() {
+      unawaited(opens.cancel());
+      _expiry?.cancel();
+    });
+    return false;
+  }
 
-  void start() => state = true;
+  void start() {
+    _expiry?.cancel();
+    _expiry = Timer(testAlarmDuration, stop);
+    state = true;
+  }
 
-  void stop() => state = false;
+  void stop() {
+    _expiry?.cancel();
+    state = false;
+  }
 }
 
 final testAlarmProvider = NotifierProvider<TestAlarmNotifier, bool>(

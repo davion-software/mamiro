@@ -1291,6 +1291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It\'s scheduled for {time}.'**
   String earlyTakeBody(String time);
+
+  /// No description provided for @alarmGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} doses at {time}'**
+  String alarmGroupTitle(int count, String time);
 }
 
 class _AppLocalizationsDelegate

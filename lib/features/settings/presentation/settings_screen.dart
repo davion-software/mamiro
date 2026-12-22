@@ -258,7 +258,7 @@ final class _AlarmAccessCard extends ConsumerWidget {
               granted: exact,
               onAllow: notifier.requestExactTiming,
             ),
-          if (access.canRequestFullScreen)
+          if (access.fullScreen != null)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.accessFullScreen),

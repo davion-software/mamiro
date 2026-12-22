@@ -198,5 +198,6 @@
   "primerAllow": "Permitir alarmas",
   "primerNotNow": "Ahora no",
   "earlyTakeTitle": "{count, plural, =1{¿Tomar {name} ahora?} other{¿Tomar {count} tomas ahora?}}",
-  "earlyTakeBody": "Está programada a las {time}."
+  "earlyTakeBody": "Está programada a las {time}.",
+  "alarmGroupTitle": "{count} tomas de las {time}"
 }

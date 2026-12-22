@@ -1,0 +1,29 @@
+// Keep CI off Maven Central's rate-limited shared runner IPs.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def mirrorCentral = { repositories ->
+    repositories.withType(MavenArtifactRepository).all { repo ->
+        if (repo.url.host == 'repo.maven.apache.org') {
+            repo.url = mirror
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    mirrorCentral(settings.pluginManagement.repositories)
+    mirrorCentral(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.settingsEvaluated { settings ->
+    // Flutter's included Gradle build implicitly uses the plugin portal,
+    // which redirects Kotlin dependencies to Central. Keep it for plugins.
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) {
+        plugins.maven { url = mirror }
+        plugins.gradlePluginPortal()
+    }
+}
+
+gradle.beforeProject { project ->
+    mirrorCentral(project.buildscript.repositories)
+    mirrorCentral(project.repositories)
+}

@@ -45,6 +45,7 @@ Future<void> bootstrap() async {
 
   final idGenerator = createIdGenerator(appClock, Random.secure());
   final alarmGateway = await LocalAlarmGateway.create(
+    readLaunch: true,
     onResponse: (response) => unawaited(
       _recordAlarmResponse(
         repository,
