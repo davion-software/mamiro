@@ -1,79 +1,115 @@
-# Mamiro
+<p align="center">
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="88" alt="Mimo, the Mamiro app icon">
+</p>
 
-A calm pill cabinet and alarm clock from Davion Software. Never miss a dose.
+<h1 align="center">Mamiro</h1>
 
-Private rhythm keeper for iOS and Android. No accounts. No backend. Data stays on the device.
+<p align="center">
+  A medication cabinet and reminder app for iOS and Android by Davion Software.<br>
+  Your schedules, dose history and pill counts stay on your device.
+</p>
 
-## What it does
+<p align="center">
+  <a href="#try-mamiro">Try Mamiro</a> · <a href="#reminders">Reminders</a> · <a href="#development">Development</a> · <a href="#notification-qa">Notification QA</a>
+</p>
 
-Tell Mamiro what you take, when, and on which days. Today shows the next doses up top, grouped by time, with the rest of the day below. At dose time a full-screen alarm holds until you Take, Snooze, or Skip, and doses due together can be taken at once. Doses stay due for two hours past the scheduled time, then show as missed so you can still Take or Skip. Any Take or Skip can be undone.
+## A day with Mamiro
 
-The app follows the device language (English or Spanish) and its 12/24-hour setting.
+<p align="center">
+  <a href="docs/screenshots/today.png"><img src="docs/screenshots/today.png" width="31%" alt="Today with three medicines due at 8 AM, two later doses and a refill reminder"></a>
+  <a href="docs/screenshots/alarm.png"><img src="docs/screenshots/alarm.png" width="31%" alt="Alarm with three pending doses and individual or group actions"></a>
+  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="31%" alt="Seven-day history with a selected day's taken and skipped doses"></a>
+</p>
 
-Alarms ring even when Mamiro is closed. The next week of doses (up to 48 alarms) is handed to the OS scheduler and re-synced whenever the cabinet, the log, or settings change, and each time the app opens. Take, Snooze, and Skip work straight from the alarm without opening the app.
+**Today** groups medicines by time. If three are due at 8 AM, one alarm lets you select a medicine to take, snooze or skip. You can also review and confirm the remaining doses together. If you make a mistake, use **Undo** to reopen the dose and restore any pill deducted from inventory.
 
-- **Android** — an exact `setAlarmClock` alarm that shows full screen over the lock screen and repeats its alarm-volume tone until handled or the dose turns missed. Exact timing and full-screen alarms can be granted under Settings → Alarm access; without exact timing alarms may arrive a few minutes late. Alarms survive reboots.
-- **iOS** — a time-sensitive notification with the default sound. iOS does not allow third-party apps to ring continuously or take over the lock screen.
+**History** shows the last seven days, a streak and a log of recent actions. Tap a date to see its timeline. The weekly percentage counts taken doses out of all taken, skipped and missed doses. Pending doses stay out of the calculation.
 
-While the app is open, the in-app alarm takes over and silences the OS alarm.
+## Try Mamiro
 
-## Tabs
+<p align="center">
+  <a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="23%" alt="Welcome screen with options to add a first medicine or explore Mamiro"></a>
+  <a href="docs/screenshots/medications.png"><img src="docs/screenshots/medications.png" width="23%" alt="Searchable cabinet with low stock and expanded medication details"></a>
+  <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" width="23%" alt="Medication editor showing appearance, schedule and remaining pills"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="23%" alt="Settings for notifications, sound, vibration, snooze and theme"></a>
+</p>
 
-- **Today** — due now, next, later, and done (with undo), a taken/total ring, and a refill strip with Restock
-- **Meds** — the cabinet: add, edit, delete
-- **History** — adherence and day-by-day marks for the last 7 days (tap a day for its doses), clean-day streak, and a log grouped by day. Days before a medication was added are not counted
-- **Settings** — alarm access, sound, vibration, banners, snooze length, test alarms (in app or with the app closed), and an Advanced section to restore the demo cabinet or clear data
+1. Start with an empty cabinet. Choose **Add my first medicine** or **Explore Mamiro**. No account or server is required.
+2. In **Meds**, add a name and dosage, choose a pill shape and color, then set times and days. Optionally track stock and set a refill threshold.
+3. Allow notifications and use **Settings → Test** to try an alarm. The app follows the device language (English or Spanish) and 12/24-hour preference.
 
-## Requirements
+These screenshots show the Flutter interface with sample data. Select any image to view it at full size.
 
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.47.1 (Dart 3.13.1)
-- Android Studio / Android SDK for Android
-- macOS, Xcode, and CocoaPods for iOS
+> [!WARNING]
+> **Settings → Advanced → Restore demo cabinet** replaces your medicines and deletes your dose history. Use it on a test device. **Clear all data** removes the cabinet and history and resets preferences. Both actions require confirmation and cannot be undone.
 
-```bash
-flutter doctor
-```
+## Reminders
 
-## Run
+Mamiro schedules up to 48 local alarms for the next seven days. It refreshes the schedule on app open and when medicines, dose records or preferences change. Only doses with the same original time and reminder time share a notification.
+
+| Situation | What happens |
+| --- | --- |
+| More than an hour early | Mamiro asks for confirmation before recording the dose. |
+| More than 30 minutes late | You can enter the actual time you took the medicine. |
+| Two hours after the scheduled time | An unresolved dose becomes missed. You can still record it as taken or skipped. |
+| A medicine is removed | Its reminders stop. Recorded outcomes and previous misses remain in History. |
+
+While the app is open, the in-app alarm takes over and silences delivered notifications. With the app closed, single-dose notifications offer **Take**, **Snooze** and **Skip**. Grouped notifications open Mamiro for review.
+
+- **Android** uses exact alarms when permitted. Check **Settings → Alarm access** for exact timing and full-screen access. Without exact timing, delivery can be delayed. Only the alarm can cover the lock screen. Reminders are rescheduled after a reboot.
+- **iOS** uses local notifications and requests Time Sensitive delivery. System permissions, Focus and sound settings affect delivery. The full-screen alarm appears inside Mamiro.
+
+## Development
+
+Use [Flutter](https://docs.flutter.dev/get-started/install) 3.47.1 with Dart 3.13.1. Android builds require the Android SDK. For iOS, use macOS with Xcode and CocoaPods.
 
 ```bash
 git clone git@github.com:davion-software/mamiro.git
 cd mamiro
+flutter doctor
 flutter pub get
+flutter gen-l10n
 dart run build_runner build
 flutter run
 ```
 
-First launch seeds a demo cabinet (Vitamin D3, Omega-3, Lisinopril,
-Magnesium). Existing `SharedPreferences` snapshots are migrated once to the
-Drift database and removed only after a successful transaction.
-
-## Checks
+### Checks
 
 ```bash
-dart run build_runner build
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos --fatal-warnings
 flutter test --test-randomize-ordering-seed random
 flutter build apk --release
+flutter build ios --release --no-codesign
 ```
 
-## Layout
+The Android release configuration currently uses a debug signing key for internal testing. The unsigned iOS build verifies compilation. Installing on an iPhone requires signing.
 
-```text
-lib/main.dart                 Thin entrypoint
-lib/bootstrap.dart            Composition root and provider overrides
-lib/app.dart                  MaterialApp.router and lifecycle handling
-lib/core/                     Pure values, typed results, scheduling rules
-lib/data/                     Drift schema, repository, migration boundary
-lib/services/                 Injectable clock, ID, and OS alarm providers
-lib/routing/                  Single GoRouter and typed route locations
-lib/l10n/                     ARB strings (en, es), generated localizations, formats
-lib/theme/                    Theme tokens and reusable visual components
-lib/features/*/presentation/  Consumer views and Riverpod Notifiers
-test/                         Tests mirroring the production structure
-.cursor/skills/               Project-local engineering skills
-android/ ios/                 Native hosts
-```
+### Project map
+
+| Location | Responsibility |
+| --- | --- |
+| [Entry point](lib/main.dart), [bootstrap](lib/bootstrap.dart), [app](lib/app.dart) | Startup, provider overrides, router and lifecycle |
+| [Core](lib/core/) | Pure Dart scheduling, dose rules, adherence and typed results |
+| [Data](lib/data/) and [schema snapshots](drift_schemas/) | Drift, SQLite, repository and migrations |
+| [Services](lib/services/) | Clock, IDs, local notifications and background actions |
+| [Features](lib/features/) and [routing](lib/routing/) | Screens, Riverpod notifiers and GoRouter |
+| [Theme](lib/theme/) and [localization](lib/l10n/) | Shared components, visual tokens, English and Spanish ARB files |
+| [Tests](test/) | Unit and widget tests mirroring production code |
+| [Android](android/) and [iOS](ios/) | Native app hosts, permissions and launch assets |
+| [Engineering guides](.cursor/skills/) | Project conventions and checks |
+
+Legacy SharedPreferences snapshots are imported once and removed only after a successful transaction. Drift schema v3 records whether a dose actually reduced inventory. Older records retain the previous undo behavior. Editing a schedule can still change inferred misses for past dates because schedules are not versioned.
+
+## Notification QA
+
+Use sample data on a test device. Run **Test alarm now**, then **Test with the app closed** and close Mamiro within ten seconds. Test alarms have no dose actions, stop after 30 seconds and give way to real reminders.
+
+- **Android** — Check the lock screen with full-screen access enabled and disabled. Snooze one dose in a group and verify it rings again without reopening completed doses. Restart the device and check the next reminder.
+- **iPhone** — The Runner target uses [Runner.entitlements](ios/Runner/Runner.entitlements) for Debug, Profile and Release. Sign with a team and provisioning profile supporting Time Sensitive notifications for `com.davionsoftware.mamiro`. Verify `com.apple.developer.usernotifications.time-sensitive` in both the profile and the signed app.
+
+On a physical iPhone, enable notifications and Time Sensitive alerts. Choose a Focus that permits Time Sensitive notifications and leave Mamiro out of the allowed apps. Schedule the closed-app test, lock the phone and check delivery. Repeat with Time Sensitive alerts disabled. Test individual and grouped actions separately. A simulator or a Personal Team build with ordinary notifications cannot verify this behavior.
+
+---
 
 Internal Davion Software project. Do not distribute the code without authorization.
