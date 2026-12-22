@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mamiro/theme/mamiro_colors.dart';
 import 'package:mamiro/l10n/l10n.dart';
-import 'package:mamiro/routing/routes.dart';
 import 'package:mamiro/theme/palette.dart';
 import 'package:mamiro/theme/widgets/coral_surface.dart';
 
@@ -18,16 +17,6 @@ final class AppShell extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       body: SafeArea(bottom: false, child: navigationShell),
-      floatingActionButton: index == 1
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 76),
-              child: FloatingActionButton.extended(
-                onPressed: () => context.push(Routes.newMedication),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addShort),
-              ),
-            )
-          : null,
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
