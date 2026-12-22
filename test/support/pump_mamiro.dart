@@ -62,15 +62,13 @@ Future<void> pumpMamiro(
   final db = database ?? AppDatabase(NativeDatabase.memory());
   if (database == null) addTearDown(db.close);
   final repository = MamiroRepository(db);
-  switch (await repository.initialize(
+  final firstLaunch = switch (await repository.initialize(
     demo: fresh ? null : demo ?? demoCabinet(),
     now: startedOn ?? DateTime(2026, 8, 20),
   )) {
-    case Ok():
-      break;
-    case Err(:final failure):
-      fail('Initialization failed: ${failure.code}');
-  }
+    Ok(:final value) => value,
+    Err(:final failure) => fail('Initialization failed: ${failure.code}'),
+  };
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -86,7 +84,7 @@ Future<void> pumpMamiro(
         else
           currentMinuteProvider.overrideWith((ref) => timeStream),
       ],
-      child: const MamiroApp(),
+      child: MamiroApp(firstLaunch: firstLaunch),
     ),
   );
   if (settleLaunch) {

@@ -3,10 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mamiro/core/app_log.dart';
+import 'package:mamiro/core/medication.dart';
+import 'package:mamiro/core/onboarding_stage.dart';
 import 'package:mamiro/core/result.dart';
+import 'package:mamiro/features/onboarding/presentation/onboarding_notifier.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_overlay.dart';
 import 'package:mamiro/features/alarm/presentation/alarm_notifier.dart';
+import 'package:mamiro/features/splash/presentation/mimo_splash.dart';
+import 'package:mamiro/features/splash/presentation/splash_scene.dart';
 import 'package:mamiro/features/undo/undo_snack_bar_host.dart';
 import 'package:mamiro/features/onboarding/presentation/permission_primer.dart';
 import 'package:mamiro/l10n/l10n.dart';
@@ -20,7 +25,9 @@ import 'package:mamiro/theme/theme_choice_provider.dart';
 import 'package:mamiro/theme/widgets/sky_background.dart';
 
 final class MamiroApp extends ConsumerStatefulWidget {
-  const MamiroApp({super.key});
+  const MamiroApp({this.firstLaunch = false, super.key});
+
+  final bool firstLaunch;
 
   @override
   ConsumerState<MamiroApp> createState() => _MamiroAppState();
@@ -28,6 +35,12 @@ final class MamiroApp extends ConsumerStatefulWidget {
 
 final class _MamiroAppState extends ConsumerState<MamiroApp>
     with WidgetsBindingObserver {
+  SplashScene? _splash;
+
+  void _finishSplash() {
+    if (_splash != null) setState(() => _splash = null);
+  }
+
   // Subscribed once in initState and closed in dispose.
   late final ProviderSubscription<AsyncValue<AlarmSchedule?>>
   _scheduleSubscription;
@@ -36,19 +49,37 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _splash = SplashScene.forLaunch(
+      now: ref.read(clockProvider).now(),
+      firstLaunch: widget.firstLaunch,
+    );
+    ref.listenManual(alarmNotifierProvider, (_, next) {
+      if (next.value != null) _finishSplash();
+    }, fireImmediately: true);
     _scheduleSubscription = ref.listenManual(
       alarmScheduleProvider,
       (previous, next) => _applySchedule(next.value),
       fireImmediately: true,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        _explainPermissions().catchError(
-          unexpectedLogger('mamiro.alarms', 'alarms.primer'),
-        ),
-      );
+    ref.listenManual(setupProgressProvider, (_, progress) {
+      if (progress case (added: true, notifications: true, tested: true)) {
+        ref.read(onboardingProvider.notifier).finish();
+      }
     });
+    ref.listenManual(medicationsProvider, (_, next) {
+      if (next.value case Ok(value: final medications)
+          when medications.isNotEmpty) {
+        if (_checkedPrimer) return;
+        _checkedPrimer = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(
+            _explainPermissions(medications.first)
+                .catchError(unexpectedLogger('mamiro.alarms', 'alarms.primer')),
+          );
+        });
+      }
+    }, fireImmediately: true);
   }
 
   @override
@@ -68,9 +99,13 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
     );
   }
 
+  bool _checkedPrimer = false;
+
   /// Explains why Mamiro needs alarm access before the system dialog, once,
   /// and only if access is missing. Settings handles any later change.
-  Future<void> _explainPermissions() async {
+  Future<void> _explainPermissions(Medication first) async {
+    final stage = await ref.read(onboardingProvider.future);
+    if (!mounted) return;
     final needed = await ref.read(permissionPrimerNeededProvider.future);
     if (!needed || !mounted) return;
     final navigatorContext = ref
@@ -85,14 +120,12 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
       logFailure('mamiro.alarms', failure);
     }
     if (!navigatorContext.mounted) return;
-    final allow = await showPermissionPrimer(navigatorContext);
+    final allow = await showPermissionPrimer(
+      navigatorContext,
+      medication: stage == OnboardingStage.complete ? null : first,
+    );
     if (!allow || !mounted) return;
-    final gateway = ref.read(alarmGatewayProvider);
-    await gateway.requestNotifications();
-    final access = await gateway.access();
-    if (access.exactTiming == false) await gateway.requestExactTiming();
-    if (!mounted) return;
-    ref.invalidate(alarmAccessProvider);
+    await ref.read(onboardingProvider.notifier).enableNotifications();
   }
 
   @override
@@ -110,6 +143,10 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
           child: Stack(
             children: [
               child ?? const SizedBox.shrink(),
+              if (_splash case final scene?)
+                Positioned.fill(
+                  child: MimoSplash(scene: scene, onFinished: _finishSplash),
+                ),
               const AlarmOverlay(),
               const UndoSnackBarHost(),
             ],
@@ -135,6 +172,7 @@ final class _MamiroAppState extends ConsumerState<MamiroApp>
         ref.invalidate(alarmAccessProvider);
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
+        _finishSplash();
         unawaited(
           _flush().catchError(
             unexpectedLogger('mamiro.lifecycle', 'lifecycle.flush'),

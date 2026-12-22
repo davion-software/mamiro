@@ -44,7 +44,7 @@ final class TakenRing extends StatelessWidget {
   }
 }
 
-class _RingPainter extends CustomPainter {
+final class _RingPainter extends CustomPainter {
   const _RingPainter({
     required this.progress,
     required this.track,
@@ -58,7 +58,10 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 5;
+    final radius = math.max<double>(
+      0,
+      math.min(size.width, size.height) / 2 - 5,
+    );
     final background = Paint()
       ..color = track
       ..style = PaintingStyle.stroke

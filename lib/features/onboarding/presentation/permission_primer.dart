@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mamiro/core/medication.dart';
 import 'package:mamiro/core/result.dart';
+import 'package:mamiro/theme/widgets/coral_chip.dart';
+import 'package:mamiro/theme/widgets/pill_glyph.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/l10n/l10n.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
@@ -25,24 +28,38 @@ final FutureProvider<bool> permissionPrimerNeededProvider =
 
 /// Shows the explanation once. Returns true when the person chose to allow
 /// alarms, false for "Not now" or dismissing the sheet.
-Future<bool> showPermissionPrimer(BuildContext context) async {
+Future<bool> showPermissionPrimer(
+  BuildContext context, {
+  Medication? medication,
+}) async {
   final allow = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => const PermissionPrimerSheet(),
+    builder: (context) => SingleChildScrollView(
+      child: PermissionPrimerSheet(medication: medication),
+    ),
   );
   return allow ?? false;
 }
 
 final class PermissionPrimerSheet extends StatelessWidget {
-  const PermissionPrimerSheet({super.key});
+  const PermissionPrimerSheet({this.medication, super.key});
+  final Medication? medication;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final first = medication;
+    final title = switch (first) {
+      null => l10n.primerTitle,
+      Medication(timesMinutes: [final time]) => l10n.stepsReminder(
+        context.formats.minutes(time),
+      ),
+      _ => l10n.stepsReminders,
+    };
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
@@ -57,35 +74,46 @@ final class PermissionPrimerSheet extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 80,
                 child: Icon(
-                  Icons.alarm,
+                  first == null
+                      ? Icons.alarm
+                      : Icons.notifications_active_outlined,
                   size: 40,
-                  color: colors.onAccentContainer,
+                  color: colors.primary,
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.primerTitle,
+              title,
               textAlign: TextAlign.center,
               style: textTheme.headlineMedium,
             ),
             const SizedBox(height: 16),
-            PaperCard(
-              color: colors.muted,
-              child: Column(
-                children: [
-                  _Point(
-                    icon: Icons.notifications_active_outlined,
-                    text: l10n.primerClosedApp,
-                  ),
-                  const SizedBox(height: 12),
-                  _Point(
-                    icon: Icons.touch_app_outlined,
-                    text: l10n.primerActions,
-                  ),
-                ],
+            if (first != null) ...[
+              Text(
+                l10n.stepsPermission,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge?.copyWith(color: colors.inkSoft),
               ),
-            ),
+              const SizedBox(height: 20),
+              _ReminderCard(first),
+            ] else
+              PaperCard(
+                color: colors.muted,
+                child: Column(
+                  children: [
+                    _Point(
+                      icon: Icons.notifications_active_outlined,
+                      text: l10n.primerClosedApp,
+                    ),
+                    const SizedBox(height: 12),
+                    _Point(
+                      icon: Icons.touch_app_outlined,
+                      text: l10n.primerActions,
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 12),
             Text(
               l10n.primerLater,
@@ -95,9 +123,15 @@ final class PermissionPrimerSheet extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: FilledButton.icon(
+                icon: first == null
+                    ? null
+                    : const Icon(Icons.notifications_active_outlined),
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.primerAllow),
+                label: Text(
+                  first == null ? l10n.primerAllow : l10n.stepsAllow,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -107,6 +141,51 @@ final class PermissionPrimerSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+final class _ReminderCard extends StatelessWidget {
+  const _ReminderCard(this.medication);
+  final Medication medication;
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = context.colors;
+    final times = context.formats.times(medication.timesMinutes);
+    final inline =
+        medication.timesMinutes.length == 1 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 20 &&
+        MediaQuery.sizeOf(context).width >= 360;
+    return PaperCard(
+      color: colors.muted,
+      child: Row(
+        children: [
+          PillGlyph(shape: medication.shape, color: medication.color, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  medication.name,
+                  style: text.titleLarge?.copyWith(color: colors.primary),
+                ),
+                if (medication.dosage.isNotEmpty)
+                  Text(medication.dosage, style: text.bodyMedium),
+                if (!inline) ...[
+                  const SizedBox(height: 4),
+                  Text(times, style: text.labelLarge),
+                ],
+              ],
+            ),
+          ),
+          if (inline) ...[
+            const SizedBox(width: 6),
+            CoralChip(icon: Icons.schedule, label: times),
+          ],
+        ],
       ),
     );
   }

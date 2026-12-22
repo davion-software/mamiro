@@ -60,14 +60,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get greetingEvening => 'Buenas noches';
 
   @override
-  String todayNextOne(String name, String time) {
-    return 'Próxima: $name a las $time';
+  String todayInMinutes(int minutes) {
+    return 'En $minutes min';
   }
 
   @override
-  String todayNextMany(int count, String time) {
-    return 'Próxima: $count tomas a las $time';
+  String todayInHours(int hours) {
+    return 'En $hours h';
   }
+
+  @override
+  String todayInHoursMinutes(int hours, int minutes) {
+    return 'En $hours h $minutes min';
+  }
+
+  @override
+  String todayTakeGroup(int count) {
+    return 'Tomar las $count';
+  }
+
+  @override
+  String get todayTaken => 'Tomadas';
+
+  @override
+  String get todayPending => 'Pendientes';
 
   @override
   String get todayAllDone => 'Todo hecho por hoy';
@@ -87,13 +103,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sectionDueNow => 'Ahora';
 
   @override
-  String get sectionNext => 'Próxima';
+  String get sectionNext => 'Próxima toma';
 
   @override
   String get sectionLater => 'Más tarde';
 
   @override
-  String get sectionDone => 'Hechas';
+  String get sectionDone => 'Registradas';
 
   @override
   String get sectionRefill => 'Reponer pronto';
@@ -158,15 +174,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get refillSoonTag => 'reponer pronto';
-
-  @override
   String get restock => 'Reponer';
-
-  @override
-  String restockTitle(String name) {
-    return 'Reponer $name';
-  }
 
   @override
   String get restockField => 'Pastillas que añades';
@@ -197,9 +205,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmDoseDue => 'Hora de tu toma';
 
   @override
-  String alarmCounter(int index, int count) {
-    return '$index de $count';
+  String alarmTaken(String name) {
+    return 'Ya tomé $name';
   }
+
+  @override
+  String alarmTime(String time) {
+    return 'Tomas de las $time';
+  }
+
+  @override
+  String alarmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alarmShow(int count) {
+    return 'Ver las $count';
+  }
+
+  @override
+  String alarmRecordGroup(int count) {
+    return 'Registrar las $count juntas';
+  }
+
+  @override
+  String alarmReview(int count) {
+    return '¿Ya tomaste las $count?';
+  }
+
+  @override
+  String get alarmReviewBody =>
+      'Se marcarán como tomadas solo estas medicinas.';
+
+  @override
+  String alarmConfirm(int count) {
+    return 'Confirmar las $count tomas';
+  }
+
+  @override
+  String get alarmBack => 'Volver';
+
+  @override
+  String get alarmChoose => 'Elige una medicina';
+
+  @override
+  String get alarmChooseHelp => 'Toca una ficha para verla en la alarma.';
+
+  @override
+  String get alarmCurrent => 'Actual';
+
+  @override
+  String get alarmReminder => 'Toma pospuesta';
+
+  @override
+  String alarmOriginal(String time) {
+    return 'Programada a las $time';
+  }
+
+  @override
+  String alarmDeferred(String name, String time) {
+    return '$name pospuesta hasta las $time';
+  }
+
+  @override
+  String alarmGroupTitle(int count, String time) {
+    return '$count tomas de las $time';
+  }
+
+  @override
+  String get alarmTestStop => 'Finalizar prueba';
 
   @override
   String get alarmTestLabel => 'Alarma de prueba';
@@ -215,11 +296,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String alarmLateHours(int hours, int minutes) {
     return 'Programada hace $hours h $minutes min';
-  }
-
-  @override
-  String alarmAlsoDue(String names) {
-    return 'También ahora: $names';
   }
 
   @override
@@ -259,10 +335,100 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cabinetTitle => 'Botiquín';
 
   @override
-  String get cabinetSubtitle => 'Qué tomas, cuándo y qué días.';
+  String cabinetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicamentos',
+      one: '1 medicamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cabinetSearch => 'Buscar medicamento';
+
+  @override
+  String get cabinetNoMatches => 'No se encontraron medicamentos';
+
+  @override
+  String get cabinetAll => 'Todos los medicamentos';
+
+  @override
+  String get cabinetOthers => 'Otros medicamentos';
+
+  @override
+  String get cabinetStockOk => 'No hay nada que reponer';
+
+  @override
+  String get cabinetSortAscending => 'Ordenar de A a Z';
+
+  @override
+  String get cabinetSortDescending => 'Ordenar de Z a A';
+
+  @override
+  String get cabinetEdit => 'Editar';
+
+  @override
+  String get cabinetFrequency => 'Frecuencia';
+
+  @override
+  String get cabinetQuantity => 'Cantidad';
+
+  @override
+  String get restockPositive => 'Introduce un número mayor que cero';
 
   @override
   String get everyDay => 'Todos los días';
+
+  @override
+  String get medicationPreview => 'Vista previa';
+
+  @override
+  String get editorSchedule => 'Horario';
+
+  @override
+  String get editorAppearance => 'Forma y color';
+
+  @override
+  String get editorColor => 'Color';
+
+  @override
+  String get editorExtras => 'Existencias y notas';
+
+  @override
+  String get editorOptional => 'Opcional';
+
+  @override
+  String get editorApply => 'Aplicar';
+
+  @override
+  String get editorSelectDays => 'Elige los días';
+
+  @override
+  String get editorAvailable => 'Disponibles';
+
+  @override
+  String get editorThreshold => 'Avisar al llegar a';
+
+  @override
+  String editorQuantity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pastillas',
+      one: '1 pastilla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorRefillAt(int count) {
+    return 'Avisar al llegar a $count';
+  }
+
+  @override
+  String get editorSave => 'Guardar medicamento';
 
   @override
   String get editorAddTitle => 'Nuevo medicamento';
@@ -384,16 +550,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteMedication => 'Eliminar medicamento';
 
   @override
-  String deleteTitle(String name) {
-    return '¿Quitar $name?';
+  String get delete => 'Eliminar';
+
+  @override
+  String historyRange(String month, int first, int last) {
+    return '$first – $last de $month';
   }
 
   @override
-  String get deleteBody =>
-      'Dejará de aparecer en Hoy y sus alarmas se cancelarán. El historial se conserva.';
+  String historyToday(String date) {
+    return 'Hoy, $date';
+  }
 
   @override
-  String get delete => 'Eliminar';
+  String historyTakenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tomadas',
+      one: '1 tomada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historySkippedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omitidas',
+      one: '1 omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyMissedCount(int count) {
+    return '$count sin tomar';
+  }
 
   @override
   String get historyTitle => 'Últimos 7 días';
@@ -427,9 +621,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sectionDayByDay => 'Día a día';
-
-  @override
   String get legendComplete => 'Todo tomado';
 
   @override
@@ -442,10 +633,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get legendEmpty => 'Sin tomas';
 
   @override
-  String get dayHint => 'Toca un día para ver sus tomas.';
-
-  @override
-  String get daySheetEmpty => 'No había tomas programadas.';
+  String get historyDayEmpty => 'No había tomas programadas.';
 
   @override
   String get sectionLog => 'Registro reciente';
@@ -474,6 +662,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String logScheduled(String time) {
     return 'programada a las $time';
   }
+
+  @override
+  String get settingsDevice => 'En este dispositivo';
+
+  @override
+  String get notificationsActive => 'Notificaciones activas';
+
+  @override
+  String get enableNotifications => 'Activa los avisos';
+
+  @override
+  String get reviewAccess => 'Revisar';
+
+  @override
+  String get themePickerTitle => 'Tema de Mamiro';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -505,6 +708,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar las alarmas sobre la pantalla de bloqueo';
 
   @override
+  String get accessBannerFullScreen =>
+      'Las alarmas no se abrirán a pantalla completa';
+
+  @override
   String get allow => 'Permitir';
 
   @override
@@ -514,19 +721,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get allowed => 'Permitido';
 
   @override
-  String get sectionAlarm => 'Alarma';
-
-  @override
   String get sound => 'Sonido';
 
   @override
-  String get soundHelp => 'Tono de alarma a la hora de la toma';
-
-  @override
   String get vibration => 'Vibración';
-
-  @override
-  String get vibrationHelp => 'Vibrar con la alarma';
 
   @override
   String get banners => 'Aviso de pendientes';
@@ -574,6 +772,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cleared => 'Datos borrados';
+
+  @override
+  String get restoreTitle => '¿Reemplazar tus medicinas y tu historial?';
+
+  @override
+  String get restoreBody =>
+      'El botiquín de ejemplo sustituirá tus medicinas y borrará tu historial de tomas. No se puede deshacer.';
+
+  @override
+  String get restoreConfirm => 'Reemplazar';
 
   @override
   String get clearTitle => '¿Borrar este dispositivo?';
@@ -659,16 +867,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String lateTakeNow(String time) {
-    return 'Ahora ($time)';
-  }
-
-  @override
-  String lateTakeOnTime(String time) {
-    return 'A su hora ($time)';
-  }
-
-  @override
   String get lateTakeOther => 'Otra hora…';
 
   @override
@@ -695,7 +893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get primerActions =>
-      'Puedes tomar, posponer u omitir desde la propia notificación.';
+      'Gestiona las tomas individuales desde la notificación. Para revisar un grupo, abre Mamiro.';
 
   @override
   String get primerLater => 'Puedes cambiarlo cuando quieras en Ajustes.';
@@ -723,142 +921,76 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String alarmGroupTitle(int count, String time) {
-    return '$count tomas de las $time';
+  String get welcomeTitle => 'Tus medicinas,\na su hora';
+
+  @override
+  String get welcomeBody =>
+      'Organiza tus tomas y recibe un aviso cuando te toque la siguiente.';
+
+  @override
+  String get welcomePrivacy => 'Tus datos se quedan en tu teléfono';
+
+  @override
+  String get welcomeAdd => 'Añadir mi primera medicina';
+
+  @override
+  String get welcomeExplore => 'Explorar Mamiro';
+
+  @override
+  String get stepsWelcome => 'Te damos la bienvenida a Mamiro.';
+
+  @override
+  String get stepsCabinet => 'Tu botiquín';
+
+  @override
+  String get stepsStart => 'Empieza con tu primera medicina';
+
+  @override
+  String get stepsAddAction => 'Añadir medicina';
+
+  @override
+  String get stepsAdd => 'Añadir una medicina';
+
+  @override
+  String get stepsTitle => 'Primeros pasos';
+
+  @override
+  String stepsProgress(int count) {
+    return '$count de 3';
   }
 
   @override
-  String historyRange(String month, int first, int last) {
-    return '$first – $last de $month';
+  String get stepsEnable => 'Activar notificaciones';
+
+  @override
+  String get stepsTest => 'Probar la alarma';
+
+  @override
+  String get stepsHide => 'Ocultar primeros pasos';
+
+  @override
+  String get stepsAction => 'Activar avisos';
+
+  @override
+  String get stepsDescription => 'Recibe avisos incluso con Mamiro cerrado.';
+
+  @override
+  String stepsReminder(String time) {
+    return '¿Te avisamos a las $time?';
   }
 
   @override
-  String historyToday(String date) {
-    return 'Hoy, $date';
-  }
+  String get stepsReminders => '¿Te avisamos en cada toma?';
 
   @override
-  String historyTakenCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tomadas',
-      one: '1 tomada',
-    );
-    return '$_temp0';
-  }
+  String get stepsPermission =>
+      'Permite las notificaciones para recibir tus recordatorios incluso con la app cerrada.';
 
   @override
-  String historySkippedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count omitidas',
-      one: '1 omitida',
-    );
-    return '$_temp0';
-  }
+  String get stepsAllow => 'Permitir notificaciones';
 
   @override
-  String historyMissedCount(int count) {
-    return '$count sin tomar';
-  }
-
-  @override
-  String get historyDayEmpty => 'No había tomas programadas.';
-
-  @override
-  String cabinetCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count medicamentos',
-      one: '1 medicamento',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get cabinetSearch => 'Buscar medicamento';
-
-  @override
-  String get cabinetNoMatches => 'No se encontraron medicamentos';
-
-  @override
-  String get cabinetAll => 'Todos los medicamentos';
-
-  @override
-  String get cabinetOthers => 'Otros medicamentos';
-
-  @override
-  String get cabinetStockOk => 'No hay nada que reponer';
-
-  @override
-  String get cabinetSortAscending => 'Ordenar de A a Z';
-
-  @override
-  String get cabinetSortDescending => 'Ordenar de Z a A';
-
-  @override
-  String get cabinetEdit => 'Editar';
-
-  @override
-  String get cabinetFrequency => 'Frecuencia';
-
-  @override
-  String get cabinetQuantity => 'Cantidad';
-
-  @override
-  String get restockPositive => 'Introduce un número mayor que cero';
-
-  @override
-  String get medicationPreview => 'Vista previa';
-
-  @override
-  String get editorSchedule => 'Horario';
-
-  @override
-  String get editorAppearance => 'Forma y color';
-
-  @override
-  String get editorColor => 'Color';
-
-  @override
-  String get editorExtras => 'Existencias y notas';
-
-  @override
-  String get editorOptional => 'Opcional';
-
-  @override
-  String get editorApply => 'Aplicar';
-
-  @override
-  String get editorSelectDays => 'Elige los días';
-
-  @override
-  String get editorAvailable => 'Disponibles';
-
-  @override
-  String get editorThreshold => 'Avisar al llegar a';
-
-  @override
-  String editorQuantity(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pastillas',
-      one: '1 pastilla',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String editorRefillAt(int count) {
-    return 'Avisar al llegar a $count';
-  }
-
-  @override
-  String get editorSave => 'Guardar medicamento';
+  String get stepsDone => 'Completado';
 
   @override
   String get restockTotal => 'Total al reponer';
@@ -884,104 +1016,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get doseTime => 'Hora de toma';
 
   @override
-  String alarmTaken(String name) {
-    return 'Ya tomé $name';
+  String get recordDose => 'Registrar toma';
+
+  @override
+  String get lateTakeNow => 'Ahora';
+
+  @override
+  String get lateTakeOnTime => 'A su hora';
+
+  @override
+  String deleteTitle(String name) {
+    return '¿Quitar $name?';
   }
 
   @override
-  String alarmTime(String time) {
-    return 'Tomas de las $time';
+  String get deleteBody =>
+      'Dejará de aparecer en Hoy y sus alarmas se cancelarán. El historial se conserva.';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get doseNotSaved => 'No se guardó';
+
+  @override
+  String get dosePending => 'Sigue pendiente.';
+
+  @override
+  String retryGroup(int count) {
+    return 'Reintentar las $count';
   }
 
   @override
-  String alarmPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pendientes',
-      one: '1 pendiente ahora',
-    );
-    return '$_temp0';
+  String undoGroup(int count) {
+    return 'Deshacer las $count';
   }
-
-  @override
-  String alarmShow(int count) {
-    return 'Ver las $count';
-  }
-
-  @override
-  String alarmRecordGroup(int count) {
-    return 'Registrar las $count juntas';
-  }
-
-  @override
-  String alarmReview(int count) {
-    return '¿Ya tomaste las $count?';
-  }
-
-  @override
-  String get alarmReviewBody =>
-      'Se marcarán como tomadas solo estas medicinas.';
-
-  @override
-  String alarmConfirm(int count) {
-    return 'Confirmar las $count tomas';
-  }
-
-  @override
-  String get alarmBack => 'Volver';
-
-  @override
-  String get alarmChoose => 'Elige una medicina';
-
-  @override
-  String get alarmChooseHelp => 'Toca una ficha para verla en la alarma.';
-
-  @override
-  String get alarmCurrent => 'Actual';
-
-  @override
-  String get alarmReminder => 'Toma pospuesta';
-
-  @override
-  String alarmOriginal(String time) {
-    return 'Programada a las $time';
-  }
-
-  @override
-  String alarmDeferred(String name, String time) {
-    return '$name pospuesta hasta las $time';
-  }
-
-  @override
-  String get alarmTestStop => 'Finalizar prueba';
-
-  @override
-  String get settingsDevice => 'En este dispositivo';
-
-  @override
-  String get notificationsActive => 'Notificaciones activas';
-
-  @override
-  String get enableNotifications => 'Activa los avisos';
-
-  @override
-  String get reviewAccess => 'Revisar';
-
-  @override
-  String get themePickerTitle => 'Tema de Mamiro';
-
-  @override
-  String get accessBannerFullScreen =>
-      'Las alarmas no se abrirán a pantalla completa';
-
-  @override
-  String get restoreTitle => '¿Reemplazar tus medicinas y tu historial?';
-
-  @override
-  String get restoreBody =>
-      'El botiquín de ejemplo sustituirá tus medicinas y borrará tu historial de tomas. No se puede deshacer.';
-
-  @override
-  String get restoreConfirm => 'Reemplazar';
 }

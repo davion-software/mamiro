@@ -194,17 +194,41 @@ abstract class AppLocalizations {
   /// **'Good evening'**
   String get greetingEvening;
 
-  /// No description provided for @todayNextOne.
+  /// No description provided for @todayInMinutes.
   ///
   /// In en, this message translates to:
-  /// **'Next: {name} at {time}'**
-  String todayNextOne(String name, String time);
+  /// **'In {minutes} min'**
+  String todayInMinutes(int minutes);
 
-  /// No description provided for @todayNextMany.
+  /// No description provided for @todayInHours.
   ///
   /// In en, this message translates to:
-  /// **'Next: {count} doses at {time}'**
-  String todayNextMany(int count, String time);
+  /// **'In {hours} h'**
+  String todayInHours(int hours);
+
+  /// No description provided for @todayInHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'In {hours} h {minutes} min'**
+  String todayInHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @todayTakeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Take all ({count})'**
+  String todayTakeGroup(int count);
+
+  /// No description provided for @todayTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get todayTaken;
+
+  /// No description provided for @todayPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get todayPending;
 
   /// No description provided for @todayAllDone.
   ///
@@ -227,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionNext.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
+  /// **'Next dose'**
   String get sectionNext;
 
   /// No description provided for @sectionLater.
@@ -338,23 +362,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 left} other{{count} left}}'**
   String pillsLeft(int count);
 
-  /// No description provided for @refillSoonTag.
-  ///
-  /// In en, this message translates to:
-  /// **'refill soon'**
-  String get refillSoonTag;
-
   /// No description provided for @restock.
   ///
   /// In en, this message translates to:
   /// **'Restock'**
   String get restock;
-
-  /// No description provided for @restockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restock {name}'**
-  String restockTitle(String name);
 
   /// No description provided for @restockField.
   ///
@@ -410,11 +422,107 @@ abstract class AppLocalizations {
   /// **'Dose due'**
   String get alarmDoseDue;
 
-  /// No description provided for @alarmCounter.
+  /// No description provided for @alarmTaken.
   ///
   /// In en, this message translates to:
-  /// **'{index} of {count}'**
-  String alarmCounter(int index, int count);
+  /// **'I took {name}'**
+  String alarmTaken(String name);
+
+  /// No description provided for @alarmTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses at {time}'**
+  String alarmTime(String time);
+
+  /// No description provided for @alarmPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due now} other{{count} pending}}'**
+  String alarmPending(int count);
+
+  /// No description provided for @alarmShow.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String alarmShow(int count);
+
+  /// No description provided for @alarmRecordGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Log all {count} doses'**
+  String alarmRecordGroup(int count);
+
+  /// No description provided for @alarmReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you take all {count}?'**
+  String alarmReview(int count);
+
+  /// No description provided for @alarmReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these medications will be marked as taken.'**
+  String get alarmReviewBody;
+
+  /// No description provided for @alarmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {count} doses'**
+  String alarmConfirm(int count);
+
+  /// No description provided for @alarmBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get alarmBack;
+
+  /// No description provided for @alarmChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a medication'**
+  String get alarmChoose;
+
+  /// No description provided for @alarmChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a medication to see it on the alarm.'**
+  String get alarmChooseHelp;
+
+  /// No description provided for @alarmCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get alarmCurrent;
+
+  /// No description provided for @alarmReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed dose'**
+  String get alarmReminder;
+
+  /// No description provided for @alarmOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {time}'**
+  String alarmOriginal(String time);
+
+  /// No description provided for @alarmDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} snoozed until {time}'**
+  String alarmDeferred(String name, String time);
+
+  /// No description provided for @alarmGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} doses at {time}'**
+  String alarmGroupTitle(int count, String time);
+
+  /// No description provided for @alarmTestStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop test'**
+  String get alarmTestStop;
 
   /// No description provided for @alarmTestLabel.
   ///
@@ -439,12 +547,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scheduled {hours} h {minutes} min ago'**
   String alarmLateHours(int hours, int minutes);
-
-  /// No description provided for @alarmAlsoDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Also due: {names}'**
-  String alarmAlsoDue(String names);
 
   /// No description provided for @alarmSnooze.
   ///
@@ -506,17 +608,161 @@ abstract class AppLocalizations {
   /// **'Cabinet'**
   String get cabinetTitle;
 
-  /// No description provided for @cabinetSubtitle.
+  /// No description provided for @cabinetCount.
   ///
   /// In en, this message translates to:
-  /// **'What you take, when, and on which days.'**
-  String get cabinetSubtitle;
+  /// **'{count, plural, =1{1 medication} other{{count} medications}}'**
+  String cabinetCount(int count);
+
+  /// No description provided for @cabinetSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search medications'**
+  String get cabinetSearch;
+
+  /// No description provided for @cabinetNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching medications'**
+  String get cabinetNoMatches;
+
+  /// No description provided for @cabinetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All medications'**
+  String get cabinetAll;
+
+  /// No description provided for @cabinetOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other medications'**
+  String get cabinetOthers;
+
+  /// No description provided for @cabinetStockOk.
+  ///
+  /// In en, this message translates to:
+  /// **'No refills needed'**
+  String get cabinetStockOk;
+
+  /// No description provided for @cabinetSortAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort A to Z'**
+  String get cabinetSortAscending;
+
+  /// No description provided for @cabinetSortDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Z to A'**
+  String get cabinetSortDescending;
+
+  /// No description provided for @cabinetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cabinetEdit;
+
+  /// No description provided for @cabinetFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get cabinetFrequency;
+
+  /// No description provided for @cabinetQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get cabinetQuantity;
+
+  /// No description provided for @restockPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than zero'**
+  String get restockPositive;
 
   /// No description provided for @everyDay.
   ///
   /// In en, this message translates to:
   /// **'Every day'**
   String get everyDay;
+
+  /// No description provided for @medicationPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get medicationPreview;
+
+  /// No description provided for @editorSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get editorSchedule;
+
+  /// No description provided for @editorAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape and color'**
+  String get editorAppearance;
+
+  /// No description provided for @editorColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get editorColor;
+
+  /// No description provided for @editorExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory and notes'**
+  String get editorExtras;
+
+  /// No description provided for @editorOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get editorOptional;
+
+  /// No description provided for @editorApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get editorApply;
+
+  /// No description provided for @editorSelectDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose days'**
+  String get editorSelectDays;
+
+  /// No description provided for @editorAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pills on hand'**
+  String get editorAvailable;
+
+  /// No description provided for @editorThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill at'**
+  String get editorThreshold;
+
+  /// No description provided for @editorQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pill} other{{count} pills}}'**
+  String editorQuantity(int count);
+
+  /// No description provided for @editorRefillAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill at {count}'**
+  String editorRefillAt(int count);
+
+  /// No description provided for @editorSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save medication'**
+  String get editorSave;
 
   /// No description provided for @editorAddTitle.
   ///
@@ -752,23 +998,41 @@ abstract class AppLocalizations {
   /// **'Delete medication'**
   String get deleteMedication;
 
-  /// No description provided for @deleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name}?'**
-  String deleteTitle(String name);
-
-  /// No description provided for @deleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'It will leave Today and its alarms will stop. Your history will be kept.'**
-  String get deleteBody;
-
   /// No description provided for @delete.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @historyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} {first} – {last}'**
+  String historyRange(String month, int first, int last);
+
+  /// No description provided for @historyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String historyToday(String date);
+
+  /// No description provided for @historyTakenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} taken'**
+  String historyTakenCount(int count);
+
+  /// No description provided for @historySkippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String historySkippedCount(int count);
+
+  /// No description provided for @historyMissedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missed'**
+  String historyMissedCount(int count);
 
   /// No description provided for @historyTitle.
   ///
@@ -800,12 +1064,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
   String streakDays(int count);
 
-  /// No description provided for @sectionDayByDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day by day'**
-  String get sectionDayByDay;
-
   /// No description provided for @legendComplete.
   ///
   /// In en, this message translates to:
@@ -830,17 +1088,11 @@ abstract class AppLocalizations {
   /// **'No doses'**
   String get legendEmpty;
 
-  /// No description provided for @dayHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a day to see its doses.'**
-  String get dayHint;
-
-  /// No description provided for @daySheetEmpty.
+  /// No description provided for @historyDayEmpty.
   ///
   /// In en, this message translates to:
   /// **'No doses were scheduled.'**
-  String get daySheetEmpty;
+  String get historyDayEmpty;
 
   /// No description provided for @sectionLog.
   ///
@@ -883,6 +1135,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'scheduled {time}'**
   String logScheduled(String time);
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get settingsDevice;
+
+  /// No description provided for @notificationsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsActive;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @reviewAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewAccess;
+
+  /// No description provided for @themePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mamiro theme'**
+  String get themePickerTitle;
 
   /// No description provided for @settingsTitle.
   ///
@@ -938,6 +1220,12 @@ abstract class AppLocalizations {
   /// **'Show alarms over the lock screen'**
   String get accessFullScreenHelp;
 
+  /// No description provided for @accessBannerFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms won’t open in full screen'**
+  String get accessBannerFullScreen;
+
   /// No description provided for @allow.
   ///
   /// In en, this message translates to:
@@ -956,35 +1244,17 @@ abstract class AppLocalizations {
   /// **'Allowed'**
   String get allowed;
 
-  /// No description provided for @sectionAlarm.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarm'**
-  String get sectionAlarm;
-
   /// No description provided for @sound.
   ///
   /// In en, this message translates to:
   /// **'Sound'**
   String get sound;
 
-  /// No description provided for @soundHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarm tone at dose time'**
-  String get soundHelp;
-
   /// No description provided for @vibration.
   ///
   /// In en, this message translates to:
   /// **'Vibration'**
   String get vibration;
-
-  /// No description provided for @vibrationHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Vibrate with the alarm'**
-  String get vibrationHelp;
 
   /// No description provided for @banners.
   ///
@@ -1069,6 +1339,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All data cleared'**
   String get cleared;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your medications and history?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo replaces your medications with examples and deletes your dose history. This cannot be undone.'**
+  String get restoreBody;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get restoreConfirm;
 
   /// No description provided for @clearTitle.
   ///
@@ -1202,18 +1490,6 @@ abstract class AppLocalizations {
   /// **'When did you take these {count} doses?'**
   String lateTakeTitleMany(int count);
 
-  /// No description provided for @lateTakeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now ({time})'**
-  String lateTakeNow(String time);
-
-  /// No description provided for @lateTakeOnTime.
-  ///
-  /// In en, this message translates to:
-  /// **'On time ({time})'**
-  String lateTakeOnTime(String time);
-
   /// No description provided for @lateTakeOther.
   ///
   /// In en, this message translates to:
@@ -1259,7 +1535,7 @@ abstract class AppLocalizations {
   /// No description provided for @primerActions.
   ///
   /// In en, this message translates to:
-  /// **'Take, snooze, or skip right from the notification.'**
+  /// **'Manage single doses from the notification. Open Mamiro to review a group.'**
   String get primerActions;
 
   /// No description provided for @primerLater.
@@ -1292,197 +1568,137 @@ abstract class AppLocalizations {
   /// **'It\'s scheduled for {time}.'**
   String earlyTakeBody(String time);
 
-  /// No description provided for @alarmGroupTitle.
+  /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'{count} doses at {time}'**
-  String alarmGroupTitle(int count, String time);
+  /// **'Your medicines,\non time'**
+  String get welcomeTitle;
 
-  /// No description provided for @historyRange.
+  /// No description provided for @welcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'{month} {first} – {last}'**
-  String historyRange(String month, int first, int last);
+  /// **'Plan your doses and get a reminder when the next one is due.'**
+  String get welcomeBody;
 
-  /// No description provided for @historyToday.
+  /// No description provided for @welcomePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Today, {date}'**
-  String historyToday(String date);
+  /// **'Your data stays on your phone'**
+  String get welcomePrivacy;
 
-  /// No description provided for @historyTakenCount.
+  /// No description provided for @welcomeAdd.
   ///
   /// In en, this message translates to:
-  /// **'{count} taken'**
-  String historyTakenCount(int count);
+  /// **'Add my first medicine'**
+  String get welcomeAdd;
 
-  /// No description provided for @historySkippedCount.
+  /// No description provided for @welcomeExplore.
   ///
   /// In en, this message translates to:
-  /// **'{count} skipped'**
-  String historySkippedCount(int count);
+  /// **'Explore Mamiro'**
+  String get welcomeExplore;
 
-  /// No description provided for @historyMissedCount.
+  /// No description provided for @stepsWelcome.
   ///
   /// In en, this message translates to:
-  /// **'{count} missed'**
-  String historyMissedCount(int count);
+  /// **'Welcome to Mamiro.'**
+  String get stepsWelcome;
 
-  /// No description provided for @historyDayEmpty.
+  /// No description provided for @stepsCabinet.
   ///
   /// In en, this message translates to:
-  /// **'No doses were scheduled.'**
-  String get historyDayEmpty;
+  /// **'Your cabinet'**
+  String get stepsCabinet;
 
-  /// No description provided for @cabinetCount.
+  /// No description provided for @stepsStart.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 medication} other{{count} medications}}'**
-  String cabinetCount(int count);
+  /// **'Start with your first medicine'**
+  String get stepsStart;
 
-  /// No description provided for @cabinetSearch.
+  /// No description provided for @stepsAddAction.
   ///
   /// In en, this message translates to:
-  /// **'Search medications'**
-  String get cabinetSearch;
+  /// **'Add medicine'**
+  String get stepsAddAction;
 
-  /// No description provided for @cabinetNoMatches.
+  /// No description provided for @stepsAdd.
   ///
   /// In en, this message translates to:
-  /// **'No matching medications'**
-  String get cabinetNoMatches;
+  /// **'Add a medicine'**
+  String get stepsAdd;
 
-  /// No description provided for @cabinetAll.
+  /// No description provided for @stepsTitle.
   ///
   /// In en, this message translates to:
-  /// **'All medications'**
-  String get cabinetAll;
+  /// **'First steps'**
+  String get stepsTitle;
 
-  /// No description provided for @cabinetOthers.
+  /// No description provided for @stepsProgress.
   ///
   /// In en, this message translates to:
-  /// **'Other medications'**
-  String get cabinetOthers;
+  /// **'{count} of 3'**
+  String stepsProgress(int count);
 
-  /// No description provided for @cabinetStockOk.
+  /// No description provided for @stepsEnable.
   ///
   /// In en, this message translates to:
-  /// **'No refills needed'**
-  String get cabinetStockOk;
+  /// **'Enable notifications'**
+  String get stepsEnable;
 
-  /// No description provided for @cabinetSortAscending.
+  /// No description provided for @stepsTest.
   ///
   /// In en, this message translates to:
-  /// **'Sort A to Z'**
-  String get cabinetSortAscending;
+  /// **'Try the alarm'**
+  String get stepsTest;
 
-  /// No description provided for @cabinetSortDescending.
+  /// No description provided for @stepsHide.
   ///
   /// In en, this message translates to:
-  /// **'Sort Z to A'**
-  String get cabinetSortDescending;
+  /// **'Hide first steps'**
+  String get stepsHide;
 
-  /// No description provided for @cabinetEdit.
+  /// No description provided for @stepsAction.
   ///
   /// In en, this message translates to:
-  /// **'Edit'**
-  String get cabinetEdit;
+  /// **'Turn on reminders'**
+  String get stepsAction;
 
-  /// No description provided for @cabinetFrequency.
+  /// No description provided for @stepsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Frequency'**
-  String get cabinetFrequency;
+  /// **'Get reminders even when Mamiro is closed.'**
+  String get stepsDescription;
 
-  /// No description provided for @cabinetQuantity.
+  /// No description provided for @stepsReminder.
   ///
   /// In en, this message translates to:
-  /// **'Quantity'**
-  String get cabinetQuantity;
+  /// **'Remind you at {time}?'**
+  String stepsReminder(String time);
 
-  /// No description provided for @restockPositive.
+  /// No description provided for @stepsReminders.
   ///
   /// In en, this message translates to:
-  /// **'Enter a number greater than zero'**
-  String get restockPositive;
+  /// **'Remind you at each dose?'**
+  String get stepsReminders;
 
-  /// No description provided for @medicationPreview.
+  /// No description provided for @stepsPermission.
   ///
   /// In en, this message translates to:
-  /// **'Preview'**
-  String get medicationPreview;
+  /// **'Allow notifications to get reminders even when the app is closed.'**
+  String get stepsPermission;
 
-  /// No description provided for @editorSchedule.
+  /// No description provided for @stepsAllow.
   ///
   /// In en, this message translates to:
-  /// **'Schedule'**
-  String get editorSchedule;
+  /// **'Allow notifications'**
+  String get stepsAllow;
 
-  /// No description provided for @editorAppearance.
+  /// No description provided for @stepsDone.
   ///
   /// In en, this message translates to:
-  /// **'Shape and color'**
-  String get editorAppearance;
-
-  /// No description provided for @editorColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get editorColor;
-
-  /// No description provided for @editorExtras.
-  ///
-  /// In en, this message translates to:
-  /// **'Inventory and notes'**
-  String get editorExtras;
-
-  /// No description provided for @editorOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get editorOptional;
-
-  /// No description provided for @editorApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get editorApply;
-
-  /// No description provided for @editorSelectDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose days'**
-  String get editorSelectDays;
-
-  /// No description provided for @editorAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Pills on hand'**
-  String get editorAvailable;
-
-  /// No description provided for @editorThreshold.
-  ///
-  /// In en, this message translates to:
-  /// **'Refill at'**
-  String get editorThreshold;
-
-  /// No description provided for @editorQuantity.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 pill} other{{count} pills}}'**
-  String editorQuantity(int count);
-
-  /// No description provided for @editorRefillAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Refill at {count}'**
-  String editorRefillAt(int count);
-
-  /// No description provided for @editorSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save medication'**
-  String get editorSave;
+  /// **'Completed'**
+  String get stepsDone;
 
   /// No description provided for @restockTotal.
   ///
@@ -1514,155 +1730,65 @@ abstract class AppLocalizations {
   /// **'Dose time'**
   String get doseTime;
 
-  /// No description provided for @alarmTaken.
+  /// No description provided for @recordDose.
   ///
   /// In en, this message translates to:
-  /// **'I took {name}'**
-  String alarmTaken(String name);
+  /// **'Record dose'**
+  String get recordDose;
 
-  /// No description provided for @alarmTime.
+  /// No description provided for @lateTakeNow.
   ///
   /// In en, this message translates to:
-  /// **'Doses at {time}'**
-  String alarmTime(String time);
+  /// **'Now'**
+  String get lateTakeNow;
 
-  /// No description provided for @alarmPending.
+  /// No description provided for @lateTakeOnTime.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 due now} other{{count} pending}}'**
-  String alarmPending(int count);
+  /// **'On time'**
+  String get lateTakeOnTime;
 
-  /// No description provided for @alarmShow.
+  /// No description provided for @deleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'See all {count}'**
-  String alarmShow(int count);
+  /// **'Remove {name}?'**
+  String deleteTitle(String name);
 
-  /// No description provided for @alarmRecordGroup.
+  /// No description provided for @deleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Log all {count} doses'**
-  String alarmRecordGroup(int count);
+  /// **'It will leave Today and its alarms will stop. Your history will be kept.'**
+  String get deleteBody;
 
-  /// No description provided for @alarmReview.
+  /// No description provided for @retry.
   ///
   /// In en, this message translates to:
-  /// **'Did you take all {count}?'**
-  String alarmReview(int count);
+  /// **'Retry'**
+  String get retry;
 
-  /// No description provided for @alarmReviewBody.
+  /// No description provided for @doseNotSaved.
   ///
   /// In en, this message translates to:
-  /// **'Only these medications will be marked as taken.'**
-  String get alarmReviewBody;
+  /// **'Not saved'**
+  String get doseNotSaved;
 
-  /// No description provided for @alarmConfirm.
+  /// No description provided for @dosePending.
   ///
   /// In en, this message translates to:
-  /// **'Confirm {count} doses'**
-  String alarmConfirm(int count);
+  /// **'Still pending.'**
+  String get dosePending;
 
-  /// No description provided for @alarmBack.
+  /// No description provided for @retryGroup.
   ///
   /// In en, this message translates to:
-  /// **'Back'**
-  String get alarmBack;
+  /// **'Retry all {count}'**
+  String retryGroup(int count);
 
-  /// No description provided for @alarmChoose.
+  /// No description provided for @undoGroup.
   ///
   /// In en, this message translates to:
-  /// **'Choose a medication'**
-  String get alarmChoose;
-
-  /// No description provided for @alarmChooseHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a medication to see it on the alarm.'**
-  String get alarmChooseHelp;
-
-  /// No description provided for @alarmCurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'Current'**
-  String get alarmCurrent;
-
-  /// No description provided for @alarmReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Snoozed dose'**
-  String get alarmReminder;
-
-  /// No description provided for @alarmOriginal.
-  ///
-  /// In en, this message translates to:
-  /// **'Scheduled for {time}'**
-  String alarmOriginal(String time);
-
-  /// No description provided for @alarmDeferred.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} snoozed until {time}'**
-  String alarmDeferred(String name, String time);
-
-  /// No description provided for @alarmTestStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop test'**
-  String get alarmTestStop;
-
-  /// No description provided for @settingsDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device'**
-  String get settingsDevice;
-
-  /// No description provided for @notificationsActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications enabled'**
-  String get notificationsActive;
-
-  /// No description provided for @enableNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable notifications'**
-  String get enableNotifications;
-
-  /// No description provided for @reviewAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get reviewAccess;
-
-  /// No description provided for @themePickerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Mamiro theme'**
-  String get themePickerTitle;
-
-  /// No description provided for @accessBannerFullScreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarms won’t open in full screen'**
-  String get accessBannerFullScreen;
-
-  /// No description provided for @restoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace your medications and history?'**
-  String get restoreTitle;
-
-  /// No description provided for @restoreBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The demo replaces your medications with examples and deletes your dose history. This cannot be undone.'**
-  String get restoreBody;
-
-  /// No description provided for @restoreConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get restoreConfirm;
+  /// **'Undo all {count}'**
+  String undoGroup(int count);
 }
 
 class _AppLocalizationsDelegate
