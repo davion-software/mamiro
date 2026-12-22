@@ -8,6 +8,7 @@ import 'package:mamiro/app.dart';
 import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
+import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/providers.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
@@ -34,15 +35,18 @@ Future<void> _pumpToday(
   addTearDown(database.close);
   final repository = MamiroRepository(database);
   expect(
-    await repository.initialize(now: DateTime(2026, 8, 20)),
-    isA<Ok<void, StorageFailure>>(),
+    await repository.initialize(
+      demo: demoCabinet(),
+      now: DateTime(2026, 8, 20),
+    ),
+    isA<Ok<bool, StorageFailure>>(),
   );
   expect(
     await repository.markPermissionPrimerShown(),
     isA<Ok<void, StorageFailure>>(),
   );
   if (emptyCabinet) {
-    expect(await repository.clearAll(now), isA<Ok<void, StorageFailure>>());
+    expect(await repository.clearAll(), isA<Ok<void, StorageFailure>>());
   }
   await tester.pumpWidget(
     ProviderScope(

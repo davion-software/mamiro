@@ -14,7 +14,7 @@ void main() {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = MamiroRepository(database);
-    expect(await repository.initialize(), isA<Ok<void, StorageFailure>>());
+    expect(await repository.initialize(), isA<Ok<bool, StorageFailure>>());
 
     expect(
       await repository.permissionPrimerShown(),

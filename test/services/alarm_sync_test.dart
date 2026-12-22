@@ -7,6 +7,7 @@ import 'package:mamiro/core/result.dart';
 import 'package:mamiro/core/snapshot.dart';
 import 'package:mamiro/core/storage_failure.dart';
 import 'package:mamiro/data/app_database.dart';
+import 'package:mamiro/data/demo_cabinet.dart';
 import 'package:mamiro/data/repository.dart';
 import 'package:mamiro/services/alarm_gateway.dart';
 import 'package:mamiro/services/alarm_sync.dart';
@@ -18,7 +19,10 @@ Future<MamiroRepository> _demoRepository() async {
   final database = AppDatabase(NativeDatabase.memory());
   addTearDown(database.close);
   final repository = MamiroRepository(database);
-  expect(await repository.initialize(), isA<Ok<void, StorageFailure>>());
+  expect(
+    await repository.initialize(demo: demoCabinet()),
+    isA<Ok<bool, StorageFailure>>(),
+  );
   return repository;
 }
 
@@ -66,7 +70,7 @@ void main() {
     final repository = await _demoRepository();
     expect(
       await repository.updateSettings(
-        AppSettings.defaults.copyWith(snoozeMinutes: 15),
+        (settings) => settings.copyWith(snoozeMinutes: 15),
       ),
       isA<Ok<void, StorageFailure>>(),
     );
@@ -83,6 +87,32 @@ void main() {
 
     final event = (await _read(repository)).events.single;
     expect(event.snoozeUntil, now.add(const Duration(minutes: 15)));
+  });
+
+  test('a repeated snooze is ignored until the next ring', () async {
+    final repo = await _demoRepository();
+    Future<void> snooze(String id, DateTime at) async {
+      final result = await recordAlarmResponse(
+        repository: repo,
+        response: const AlarmResponse(
+          slotKey: slotKey,
+          action: DoseAction.snoozed,
+        ),
+        now: at,
+        eventId: id,
+      );
+      expect(result, isA<Ok<void, StorageFailure>>());
+    }
+
+    await snooze('first', now);
+    await snooze('duplicate', now.add(const Duration(milliseconds: 250)));
+    final first = (await _read(repo)).events.single;
+    expect(first.id, 'first');
+    await snooze('next', first.snoozeUntil!);
+    expect((await _read(repo)).events.map((event) => event.id), [
+      'next',
+      'first',
+    ]);
   });
 
   test('body taps and unknown slots record nothing', () async {

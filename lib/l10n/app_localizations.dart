@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyTaken.
   ///
   /// In en, this message translates to:
-  /// **'{taken} of {total} doses taken'**
+  /// **'{taken} of {total} taken'**
   String historyTaken(int taken, int total);
 
   /// No description provided for @historyNoData.
@@ -797,7 +797,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakDays.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 clean day in a row} other{{count} clean days in a row}}'**
+  /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
   String streakDays(int count);
 
   /// No description provided for @sectionDayByDay.
@@ -1297,6 +1297,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} doses at {time}'**
   String alarmGroupTitle(int count, String time);
+
+  /// No description provided for @historyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} {first} – {last}'**
+  String historyRange(String month, int first, int last);
+
+  /// No description provided for @historyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String historyToday(String date);
+
+  /// No description provided for @historyTakenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} taken'**
+  String historyTakenCount(int count);
+
+  /// No description provided for @historySkippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String historySkippedCount(int count);
+
+  /// No description provided for @historyMissedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missed'**
+  String historyMissedCount(int count);
+
+  /// No description provided for @historyDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses were scheduled.'**
+  String get historyDayEmpty;
 }
 
 class _AppLocalizationsDelegate

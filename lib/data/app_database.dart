@@ -98,6 +98,9 @@ class DoseEvents extends Table {
   )();
   IntColumn get snoozeUntilUtcMs => integer().nullable()();
 
+  /// Null only for legacy events whose stock movement is unknown.
+  BoolColumn get inventoryDebited => boolean().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 
@@ -143,7 +146,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +175,9 @@ final class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.addColumn(settings, settings.theme);
+      if (from < 3) {
+        await migrator.addColumn(doseEvents, doseEvents.inventoryDebited);
+      }
     },
     beforeOpen: (details) async {
       for (final pragma in databaseSetupPragmas) {
